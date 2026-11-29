@@ -214,23 +214,12 @@
     });
   }
 
-  /* --- Üst menü: sabit "Ücretsiz deneyin" düğmesi --- */
-  (function () {
-    var nav = d.querySelector('header.top nav');
-    if (!nav || d.querySelector('.ux-dene')) return;
-    var a = d.createElement('a');
-    a.className = 'ux-dene';
-    a.href = 'https://wa.me/905531002636?text=' + encodeURIComponent('Merhaba, Evrak Asistanı için 48 saatlik deneme istiyorum. Kurum kodu: ');
-    a.target = '_blank'; a.rel = 'noopener';
-    a.innerHTML = '<span class="ux-dene-uzun">Ücretsiz </span>deneyin';
-    nav.parentNode.insertBefore(a, nav.nextSibling);
-  })();
 
   /* --- Ürün sayfaları: kurulum adımları satın alma öncesi kalabalık yapmasın; açılır bölüm --- */
   d.querySelectorAll('main h2').forEach(function (h) {
     if (!/^\s*Nasıl kurulur\s*$/.test(h.textContent)) return;
     var det = d.createElement('details'); det.className = 'ux-kurulum';
-    var sum = d.createElement('summary'); sum.textContent = 'Kurulum nasıl yapılır? (deneme anahtarı ya da satın alma sonrası)';
+    var sum = d.createElement('summary'); sum.textContent = 'Kurulum nasıl yapılır?';
     det.appendChild(sum);
     var n = h.nextElementSibling;
     while (n && !/^H2$/.test(n.tagName) && !n.querySelector('h2') && !n.classList.contains('deneme-kutusu')) {

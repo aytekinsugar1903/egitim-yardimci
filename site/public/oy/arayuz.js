@@ -251,7 +251,7 @@
     kutu.appendChild(p);
     if (!proMu()) {
       var u = document.createElement('p');
-      u.textContent = 'Ücretsiz sürüm açıktır: her evrak türünden eğitim yılında 2 çıktı. Lisanslı hesapta sınır yoktur. 48 saatlik deneme bağlantıları ayrıca durur.';
+      u.textContent = 'Ücretsiz sürüm açıktır: her evrak türünden eğitim yılında 2 çıktı. Lisanslı hesapta sınır yoktur.';
       kutu.appendChild(u);
     }
     var unite = null;
