@@ -12,19 +12,50 @@ async function session(env,uid){const tk=b64(crypto.getRandomValues(new Uint8Arr
 async function auth(req,env){const t=(req.headers.get('authorization')||'').replace(/^Bearer /,'');if(!t)return null;const s=await env.DB.prepare('SELECT user_id FROM sessions WHERE token=? AND exp>?').bind(t,Date.now()).first();return s?s.user_id:null;}
 // Akbank Web_Form: kısa yollar aynı domaindeki sayfalara yönlenir (başka domaine yönlendirme yok).
 const ALIAS={'/fiyatlandirma':'/fiyatlar/','/mesafeli-satis-sozlesmesi':'/yasal/mesafeli-satis-sozlesmesi','/on-bilgilendirme-formu':'/yasal/on-bilgilendirme-formu','/on-bilgilendirme':'/yasal/on-bilgilendirme-formu','/teslimat':'/fiyatlar/#teslimat','/sepet':'/odeme/','/gizlilik-politikasi':'/gizlilik-kvkk/','/iade':'/iade-iptal/'};
+// Ürün yorumları (onaylı yorumlar yayımlanır; D1 tablosu yorumlar)
+const URUN_OK={'evrak':1,'dys':1,'belgenet':1,'eokul':1,'not-girisi':1,'ogretmen-yardimcisi':1,'mudur-yardimcisi':1,'form-toplayici':1,'mudur-paketi':1,'rehberlik':1,'muhasebe':1,'veli':1};
+async function ensureYorum(env){await env.DB.prepare('CREATE TABLE IF NOT EXISTS yorumlar(id INTEGER PRIMARY KEY AUTOINCREMENT,ad TEXT,unvan TEXT,urun TEXT NOT NULL,puan INTEGER NOT NULL,yorum TEXT NOT NULL,kvkk INTEGER NOT NULL,durum TEXT NOT NULL DEFAULT \'pending\',ip TEXT,created INTEGER NOT NULL,decided INTEGER)').run();await env.DB.prepare('CREATE INDEX IF NOT EXISTS yorum_durum ON yorumlar(durum, urun, created)').run();}
+function kisa(v,n){v=String(v||'').replace(/\s+/g,' ').trim();return v.length>n?v.slice(0,n):v;}
 const MEDIA=/\.(mp4|webm|m4v|mov|mp3|wav|ogg|m4a|aac)$/i;
 function mediaType(path){const x=path.toLowerCase();if(x.endsWith('.mp4')||x.endsWith('.m4v'))return 'video/mp4';if(x.endsWith('.webm'))return 'video/webm';if(x.endsWith('.mov'))return 'video/quicktime';if(x.endsWith('.mp3'))return 'audio/mpeg';if(x.endsWith('.wav'))return 'audio/wav';if(x.endsWith('.ogg'))return 'audio/ogg';if(x.endsWith('.m4a')||x.endsWith('.aac'))return 'audio/mp4';return '';}
 function parseRange(h,size){if(!h)return null;const m=/^\s*bytes=(\d*)-(\d*)\s*$/i.exec(String(h).split(',')[0]);if(!m)return null;let start,end;if(m[1]===''){const n=Number(m[2]);if(!Number.isInteger(n)||n<=0)return null;start=Math.max(size-n,0);end=size-1;}else{start=Number(m[1]);end=m[2]===''?size-1:Number(m[2]);}if(!Number.isInteger(start)||!Number.isInteger(end)||start<0)return null;if(start>=size||start>end)return {unsat:true};return {start,end:Math.min(end,size-1)};}
 async function serveMedia(req,env,path){const url=new URL(req.url);const assetReq=new Request(url.origin+url.pathname+url.search,{method:'GET'});const r=await env.ASSETS.fetch(assetReq);if(r.status!==200)return r;const type=mediaType(path);const rangeH=req.headers.get('Range');if(!rangeH&&req.method!=='HEAD'){const n=new Response(r.body,r);n.headers.set('Accept-Ranges','bytes');if(type)n.headers.set('Content-Type',type);return n;}const buf=await r.arrayBuffer();const size=buf.byteLength;const headers=new Headers(r.headers);headers.set('Accept-Ranges','bytes');if(type)headers.set('Content-Type',type);const parsed=parseRange(rangeH,size);if(parsed&&parsed.unsat){headers.set('Content-Range','bytes */'+size);headers.delete('Content-Length');return new Response(null,{status:416,headers});}if(parsed){const slice=buf.slice(parsed.start,parsed.end+1);headers.set('Content-Range',`bytes ${parsed.start}-${parsed.end}/${size}`);headers.set('Content-Length',String(slice.byteLength));return new Response(req.method==='HEAD'?null:slice,{status:206,headers});}headers.set('Content-Length',String(size));return new Response(req.method==='HEAD'?null:buf,{status:200,headers});}
-export default{async fetch(req,env){const u=new URL(req.url),p=u.pathname;if(req.method==='OPTIONS')return new Response(null,{headers:H});
+export default{async fetch(req,env){const u=new URL(req.url),p=u.pathname;if(u.protocol==='http:'&&/(^|\.)otonomevrak\.com$/.test(u.hostname)&&/"scheme":"http"/.test(req.headers.get('cf-visitor')||'')){u.protocol='https:';return Response.redirect(u.toString(),301);}if(req.method==='OPTIONS')return new Response(null,{headers:H});
 if(!p.startsWith('/api/')){const AL=ALIAS[p.replace(/\/+$/,'')];if(AL)return Response.redirect(u.origin+AL,301);if(MEDIA.test(p))return serveMedia(req,env,p);const r=await env.ASSETS.fetch(req);if(!p.startsWith('/data/'))return r;const n=new Response(r.body,r);n.headers.set('access-control-allow-origin','*');n.headers.set('cache-control','no-cache');return n;}
 const ip=(env.PROXY_KEY&&req.headers.get('x-ey-proxy')===env.PROXY_KEY&&req.headers.get('x-ey-ip'))||req.headers.get('cf-connecting-ip')||'x';
 if(p==='/api/prices')return j(prices(env));
+if(p==='/api/yorumlar'){
+  try{
+    await ensureYorum(env);
+    if(req.method==='GET'){
+      const urun=kisa(u.searchParams.get('urun')||'',40);
+      let q,binds;
+      if(urun&&URUN_OK[urun]){q='SELECT id,ad,unvan,urun,puan,yorum,created FROM yorumlar WHERE durum=? AND urun=? ORDER BY created DESC LIMIT 100';binds=['onay',urun];}
+      else{q='SELECT id,ad,unvan,urun,puan,yorum,created FROM yorumlar WHERE durum=? ORDER BY created DESC LIMIT 200';binds=['onay'];}
+      const r=await env.DB.prepare(q).bind(...binds).all();
+      return j({yorumlar:r.results||[]});
+    }
+    if(req.method!=='POST')return j({error:'method'},405);
+    if(await limited(env,'yorum:'+ip,3,3600000)||await limited(env,'yorumg:'+ip,8,86400000))return j({error:'Çok fazla deneme. Bir süre sonra tekrar deneyin.'},429);
+    const B=await req.json().catch(()=>({}));
+    if(String(B.website||B.fax||B.url||'').trim())return j({ok:1});
+    const ad=kisa(B.ad,80), unvan=kisa(B.unvan,80), urun=kisa(B.urun,40);
+    const puan=+B.puan; const yorum=String(B.yorum||'').replace(/\r\n/g,'\n').trim();
+    const kvkk=B.kvkk===true||B.kvkk===1||B.kvkk==='1'||B.kvkk==='on';
+    if(!URUN_OK[urun])return j({error:'Lütfen bir ürün seçin.'},400);
+    if(!(puan>=1&&puan<=5&&Number.isInteger(puan)))return j({error:'Puan 1 ile 5 arasında olmalıdır.'},400);
+    if(yorum.length<10||yorum.length>2000)return j({error:'Yorum 10 ile 2000 karakter arasında olmalıdır.'},400);
+    if(!kvkk)return j({error:'Yorum göndermek için KVKK onayını işaretleyin.'},400);
+    await env.DB.prepare('INSERT INTO yorumlar(ad,unvan,urun,puan,yorum,kvkk,durum,ip,created) VALUES(?,?,?,?,?,?,?,?,?)').bind(ad||null,unvan||null,urun,puan,yorum,1,'pending',String(ip).slice(0,64),Date.now()).run();
+    return j({ok:1,mesaj:'Yorumunuz alındı. Onaylandıktan sonra yayımlanır.'});
+  }catch(e){return j({error:'Sunucu hatası'},500);}
+}
 if(p.startsWith('/api/admin/')){if(!env.ADMIN_KEY||!eq(req.headers.get('x-admin-key')||'',env.ADMIN_KEY))return j({error:'yetki'},403);const B=req.method==='POST'?await req.json():{};const now=Date.now();
  if(p==='/api/admin/school'){const c=code6();const r=await env.DB.prepare('INSERT INTO schools(name,code,created) VALUES(?,?,?)').bind(String(B.name||'Okul'),c,now).run();return j({school_id:r.meta.last_row_id,code:c});}
  if(p==='/api/admin/grant'){const plan=String(B.plan||'');if(!prices(env).planlar[plan])return j({error:'plan'},400);const exp=B.expires?Date.parse(B.expires):now+(+B.months||12)*30.44*86400000;let uid=null,sid=null;if(plan==='okul'||plan==='okul50'){sid=+B.school_id;if(!sid)return j({error:'school_id gerekli'},400);}else{const u2=await env.DB.prepare('SELECT id FROM users WHERE email=?').bind(String(B.email||'').toLowerCase()).first();if(!u2)return j({error:'kullanıcı yok'},404);uid=u2.id;}await env.DB.prepare('INSERT INTO licenses(user_id,school_id,plan,expires,source,note,created) VALUES(?,?,?,?,?,?,?)').bind(uid,sid,plan,exp,String(B.source||'manuel'),String(B.note||''),now).run();return j({ok:1,plan,expires:new Date(exp).toISOString()});}
  if(p==='/api/admin/revoke'){await env.DB.prepare('UPDATE licenses SET expires=? WHERE id=?').bind(now,+B.id).run();return j({ok:1});}
  if(p==='/api/admin/list'){const r=await env.DB.prepare('SELECT l.*,u.email,s.name school,s.code FROM licenses l LEFT JOIN users u ON u.id=l.user_id LEFT JOIN schools s ON s.id=l.school_id ORDER BY l.id DESC LIMIT 200').all();return j(r.results);}
+ if(p==='/api/admin/yorumlar'){await ensureYorum(env);if(req.method==='GET'){const durum=kisa(u.searchParams.get('durum')||'pending',12);const ok={pending:1,onay:1,red:1};const d=ok[durum]?durum:'pending';const r=await env.DB.prepare('SELECT id,ad,unvan,urun,puan,yorum,durum,ip,created,decided FROM yorumlar WHERE durum=? ORDER BY created DESC LIMIT 200').bind(d).all();return j({yorumlar:r.results||[]});}const id=+B.id;const eylem=String(B.eylem||B.durum||'');if(!id||(eylem!=='onay'&&eylem!=='red'))return j({error:'id ve eylem (onay/red) gerekli'},400);const r=await env.DB.prepare('UPDATE yorumlar SET durum=?, decided=? WHERE id=?').bind(eylem,now,id).run();return j({ok:1,id,durum:eylem,degisen:r.meta&&r.meta.changes});}
  return j({error:'yok'},404);}
 // Akbank Sanal POS (yapılacak): /api/odeme/baslat siparişi kaydedip banka hash'ini secret ile sunucuda üretecek; müşteri IP'si cf-connecting-ip ile bankaya iletilecek (Web_Form md.17); okUrl/failUrl otonomevrak.com/odeme/sonuc. Kart verisi bu sunucuya hiç gelmez.
 if(p.startsWith('/api/billing/'))return j({error:'Ödeme entegrasyonu henüz etkin değil (Google Play Billing / Iyzico / Shopier sonra eklenecek).'},501);

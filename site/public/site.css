@@ -1003,3 +1003,9 @@ html[data-tema=koyu] .fk-rozet{color:#0b1526}
 .fk-git.fk-sepet{display:inline-flex;align-self:flex-start;align-items:center;min-height:42px;padding:8px 14px;border-radius:10px;background:var(--ac);color:#fff;text-decoration:none}
 html[data-tema=koyu] .fk-git.fk-sepet{color:#0b1526}
 .fk-tum summary{cursor:pointer;font-weight:800;padding:12px 0}
+/* Kontrol 2 (30.11.2026): tıklanabilir öğelerde el imleci; koyu temada açık zeminli tablo/kart okunurluğu */
+select,summary,label[for],input[type=checkbox],input[type=radio],input[type=submit],input[type=button],button:not([disabled]),[role=tab],.sp-back{cursor:pointer}
+html[data-tema=koyu] table.fiyat,html[data-tema=koyu] .fiyat-kutu table.fiyat{background:var(--card)}
+html[data-tema=koyu] table.fiyat tr:nth-child(even) td{background:rgba(255,255,255,.05)}
+html[data-tema=koyu] article.dl-kart{background:var(--card)!important;color:var(--tx)}
+html[data-tema=koyu] .yorum-puan{color:#fdba74}
