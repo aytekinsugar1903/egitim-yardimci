@@ -1,0 +1,137 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sepet ve ödeme – Evrak Asistanı</title><meta name="description" content="Ürün ve lisans süresi seçimi, sepet özeti, kredi kartı (3D Secure) veya havale/EFT ile ödeme. Fiyatlar TL."><meta name="theme-color" content="#e0f2fe">
+<meta property="og:type" content="website"><meta property="og:locale" content="tr_TR"><meta property="og:site_name" content="Evrak Asistanı"><meta property="og:title" content="Sepet ve ödeme – Evrak Asistanı"><meta property="og:description" content="Ürün ve lisans süresi seçimi, sepet özeti, kredi kartı (3D Secure) veya havale/EFT ile ödeme. Fiyatlar TL."><meta property="og:url" content="https://otonomevrak.com/odeme/"><meta property="og:image" content="https://otonomevrak.com/dosyalar/paylasim.jpg"><meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://otonomevrak.com/odeme/"><link rel="icon" href="data:image/svg+xml,<svg viewBox='0 0 32 32' xmlns='http://www.w3.org/2000/svg'><rect x='5' y='9' width='22' height='17' rx='5' fill='%230b1a33' stroke='%2322d3ee' stroke-width='2'/><circle cx='12' cy='17' r='2.4' fill='%2322d3ee'/><circle cx='20' cy='17' r='2.4' fill='%2322d3ee'/><path d='M12 22h8M16 9V5' stroke='%2322d3ee' stroke-width='2' stroke-linecap='round'/><circle cx='16' cy='4' r='2' fill='%2360a5fa'/></svg>"><link rel="apple-touch-icon" href="/oy/icon-192.png"><link rel="stylesheet" href="/site.css"><script src="/ux.js" defer></script><script src="/tema.js" defer></script>
+<script src="/lightbox.js" defer></script><style>
+.od-grid{display:grid;gap:22px;grid-template-columns:1.25fr 1fr;align-items:start}
+@media(max-width:860px){.od-grid{grid-template-columns:1fr;gap:0}.od-grid>div{display:contents}.od-o1{order:1}.od-o2{order:2}.od-o3{order:3}.od-o4{order:4}.od-o5{order:5}}
+.od-logo{display:inline-flex;gap:6px;align-items:center}
+.od-yontem label{flex-wrap:nowrap}.od-yad{flex:1 1 0;min-width:0}.od-logo{flex:none}.od-yontem input{flex:none;width:20px;height:20px;cursor:pointer}
+.od-kart{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px 14px;box-shadow:var(--sh);margin-bottom:18px}
+.od-kart h2{margin:0 0 12px;font-size:1.2rem}
+.od-kart label{display:block;font-weight:600;margin:10px 0 4px}
+.od-kart select,.od-kart input[type=text],.od-kart input[type=email],.od-kart input[type=tel],.od-kart textarea{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:#0b1526;min-height:46px}
+.od-donem{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.od-donem label,.od-yontem label,.od-onay label{cursor:pointer}
+.od-donem label{flex:1 1 180px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0;background:#fff;color:#0b1526;font-weight:600}
+.od-donem small{display:block;font-weight:400;color:#3b4a63}
+.od-sepet{width:100%;border-collapse:collapse}
+.od-sepet td,.od-sepet th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.od-sepet .num{text-align:right;white-space:nowrap}
+.od-sepet tfoot td{font-weight:800;font-size:1.1rem;border-bottom:0}
+.od-sil{cursor:pointer;background:none;border:0;color:#b91c1c;font:inherit;font-size:.9rem;padding:4px 0;text-decoration:underline}
+.od-bos{color:var(--mut);margin:6px 0}
+.od-yontem label{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;background:#fff;color:#0b1526;font-weight:600;flex-wrap:nowrap}
+.od-yontem img{height:30px;width:auto}
+.od-onay label{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:10px 0;line-height:1.45}
+.od-onay input{width:20px;height:20px;margin-top:2px;flex:none;cursor:pointer}
+.od-btn{width:100%;justify-content:center;border:0;font:inherit;font-weight:800;cursor:pointer;margin-top:8px}
+.od-btn[disabled]{opacity:.45;cursor:not-allowed;filter:grayscale(.4)}
+.od-durum{margin-top:14px}
+.od-durum[hidden]{display:none}
+.od-ekle{cursor:pointer;border:0;font:inherit}
+.btn,button{cursor:pointer}
+</style></head><body>
+<a class="skip" href="#ana">İçeriğe geç</a>
+<header class="top"><div class="w"><a class="logo" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="9" width="22" height="17" rx="5" fill="#0b1a33" stroke="#22d3ee" stroke-width="2"/><circle cx="12" cy="17" r="2.4" fill="#22d3ee"/><circle cx="20" cy="17" r="2.4" fill="#22d3ee"/><path d="M12 22h8M16 9V5" stroke="#22d3ee" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="4" r="2" fill="#60a5fa"/></svg><span>Evrak Asistanı</span></a><nav aria-label="Ana menü"><a href="/ogretmenler/">Öğretmenler</a><details class="navdrop"><summary>Okul idaresi</summary><div class="navmenu"><a href="/mudur-yardimcisi/">Müdür Yardımcısı</a><a href="/eokul/">Okul Pro</a><a href="/mudur-paketi/">Müdür Paketi</a><a href="/evrak/">EBYS</a><a href="/form-toplayici/">Form Toplayıcı</a><a href="/muhasebe/">Muhasebe</a><a href="/veli/">Veli</a></div></details><details class="navdrop"><summary>Kamu kurumları</summary><div class="navmenu"><a href="/evrak/">EBYS</a><a href="/dys/">DYS</a><a href="/belgenet/">Belgenet</a><a href="/form-toplayici/">Form Toplayıcı</a></div></details><a href="/fiyatlar/">Fiyatlar</a><a href="/sss/">SSS</a><a href="/destek/">Destek</a><a href="/iletisim/">İletişim</a></nav></div></header>
+<main id="ana"><div class="w page"><p class="crumb"><a href="/">← Ana sayfa</a> · <a href="/fiyatlar/">Fiyatlandırma</a></p>
+<h1>Sepet ve ödeme</h1>
+<p class="meta">Ürününüzü ve lisans süresini seçin, sepetinizi kontrol edin, ödeme yöntemini seçip siparişinizi tamamlayın.</p>
+<!-- Ödeme sayfası otonomevrak.com/odeme altındadır; başka domaine yönlendirme yoktur. -->
+<div class="od-grid">
+<div>
+<section class="od-kart od-o1" aria-labelledby="h-urun"><h2 id="h-urun">1. Ürün ve plan seçin</h2>
+<label for="od-urun">Ürün / paket</label>
+<select id="od-urun"><optgroup label="Ürünler"><option value="ogretmen-yardimcisi">Öğretmen Yardımcısı — 500 TL/yıl</option><option value="rehberlik">Rehberlik Yardımcısı — 300 TL/yıl</option><option value="sinif-rehberlik">Sınıf Rehberlik Yardımcısı — 300 TL/yıl</option><option value="form-toplayici">Form Toplayıcı (Form Birleştirme) — Bireysel — 500 TL/yıl</option><option value="mudur-paketi">Müdür Paketi — 1.500 TL/yıl</option><option value="evrak">Evrak Asistanı EBYS — Bireysel — 2.000 TL/yıl</option><option value="evrak-kurum">Evrak Asistanı EBYS — Kurum — 10.000 TL/yıl</option><option value="evrak-kurum20">Evrak Asistanı EBYS — Kurum 11–20 — 15.000 TL/yıl</option><option value="dys">Evrak Asistanı DYS — 2.000 TL/yıl</option><option value="belgenet">Evrak Asistanı Belgenet — 2.000 TL/yıl</option><option value="eokul">Okul Pro Devamsızlık Rapor Asistanı — 2.000 TL/yıl</option><option value="not-girisi">Not Girişi Asistanı — 500 TL/yıl</option><option value="mudur-yardimcisi">Müdür Yardımcısı — 2.500 TL/yıl</option></optgroup><optgroup label="Paketler"><option value="paket-oy-myp">Öğretmen Yardımcısı + Müdür Yardımcısı — 2.000 TL/yıl</option><option value="es-dost">Eş Dost paketi (2 kişilik Öğretmen Yardımcısı) — 750 TL/yıl</option><option value="paket-oy-myp-eokul">Öğretmen Yardımcısı + Müdür Yardımcısı + Okul Pro — 3.200 TL/yıl</option></optgroup><optgroup label="Okul lisansları"><option value="okul-lisansi">Okul lisansı (ÖY + MYP) — 50 öğretmenden az — 6.250 TL/yıl</option><option value="okul-lisansi-50">Okul lisansı (ÖY + MYP) — 50 öğretmen ve üzeri — 8.350 TL/yıl</option><option value="rehberlik-okul">Rehberlik Yardımcısı okul lisansı — 1.000 TL/yıl</option></optgroup><optgroup label="Form Toplayıcı kurum lisansları"><option value="form-toplayici-okul">Form Toplayıcı — Okul — 1.250 TL/yıl</option><option value="form-toplayici-ilce">Form Toplayıcı — MEB İlçe — 2.500 TL/yıl</option><option value="form-toplayici-il">Form Toplayıcı — MEB İl — 3.500 TL/yıl</option><option value="form-toplayici-diger-ilce">Form Toplayıcı — Diğer kurum İlçe — 3.500 TL/yıl</option><option value="form-toplayici-diger-il">Form Toplayıcı — Diğer kurum İl — 3.500 TL/yıl</option></optgroup></select>
+<div class="od-donem" role="radiogroup" aria-label="Lisans süresi">
+<label><input type="radio" name="od-d" value="y" checked> Yıllık lisans<small>1 yıl kullanım; süre boyunca güncellemeler dahil</small></label>
+<label><input type="radio" name="od-d" value="t"> Tek seferlik lisans<small>Yıllık fiyatın 2 katı; ilk 1 yıl güncellemeler dahil</small></label>
+</div>
+<p id="od-secim" class="od-bos"></p>
+<button type="button" class="btn s od-ekle" id="od-ekle">Sepete ekle</button>
+<p><small>Tüm fiyatlar ve neyin dahil olduğu: <a href="/fiyatlar/">Fiyatlandırma</a>. Okul Muhasebe Asistanı ve Veli Asistanı henüz satışta değildir.</small></p>
+</section>
+<section class="od-kart od-o4" aria-labelledby="h-alici"><h2 id="h-alici">3. Alıcı bilgileri</h2>
+<label for="od-ad">Ad soyad veya kurum unvanı *</label><input type="text" id="od-ad" autocomplete="name" required>
+<label for="od-ep">E-posta (lisans anahtarı buraya gönderilir) *</label><input type="email" id="od-ep" autocomplete="email" required>
+<label for="od-tel">Telefon</label><input type="tel" id="od-tel" autocomplete="tel">
+<label for="od-fat">Fatura bilgisi (kurum adına alımda unvan, vergi dairesi ve vergi no)</label><textarea id="od-fat" rows="2"></textarea>
+<p><small>Bu bilgiler sitede saklanmaz; yalnızca siparişiniz için e-posta ile satıcıya iletilir. <a href="/gizlilik-kvkk/">Gizlilik ve Güvenlik Politikası</a></small></p>
+</section>
+</div>
+<div>
+<section class="od-kart od-o2" aria-labelledby="h-sepet"><h2 id="h-sepet">2. Sepetiniz</h2>
+<table class="od-sepet"><thead><tr><th>Ürün</th><th>Süre</th><th class="num">Tutar</th><th></th></tr></thead><tbody id="od-satir"></tbody>
+<tfoot><tr><td colspan="2">Toplam</td><td class="num" id="od-toplam">0 TL</td><td></td></tr></tfoot></table>
+<p id="od-bos" class="od-bos">Sepetiniz boş. Soldan bir ürün seçip “Sepete ekle”ye basın.</p>
+<p><small>Tutarlar Türk lirasıdır (TL); döviz ile satış yapılmaz. Fatura kesilir.</small></p>
+</section>
+<div class="od-o3"><div class="note" id="teslimat"><b>Teslimat ve aktivasyon:</b> Fiziksel ürün ve kargo yoktur; ek teslimat ücreti alınmaz. Ödemeniz onaylandıktan sonra lisans anahtarınız ve kurulum bilgileri, kural olarak aynı veya en geç sonraki iş günü içinde, siparişte yazdığınız e-posta adresine gönderilir (isterseniz WhatsApp’tan da iletilir). Ürünü sitedeki indirme / kurulum bağlantısından kurar, anahtarı girersiniz; lisansınız o anda etkinleşir. Lisans süresi, anahtarın ve faturanın üzerinde yazar.</div></div>
+<section class="od-kart od-o5" aria-labelledby="h-yontem"><h2 id="h-yontem">4. Ödeme yöntemi</h2>
+<div class="od-yontem" role="radiogroup" aria-label="Ödeme yöntemi">
+<label><input type="radio" name="od-y" value="kart" checked> <span class="od-yad">Kredi kartı / banka kartı (3D Secure)</span> <span class="od-logo"><img src="/dosyalar/odeme/visa.svg" alt="Visa" width="48" height="30"><img src="/dosyalar/odeme/mastercard.svg" alt="Mastercard" width="48" height="30"></span></label>
+<label><input type="radio" name="od-y" value="havale"> <span class="od-yad">Havale / EFT (Akbank)</span></label>
+</div>
+<p><small>Kart bilgileriniz bu sitede istenmez ve saklanmaz. Kartla ödeme, bankanın 3D Secure doğrulamalı güvenli ödeme sayfasında alınır.</small></p>
+<div class="od-onay">
+<label><input type="checkbox" id="od-onay1"> <span><a href="/yasal/on-bilgilendirme-formu" target="_blank" rel="noopener">Ön Bilgilendirme Formu</a>’nu, <a href="/yasal/mesafeli-satis-sozlesmesi" target="_blank" rel="noopener">Mesafeli Satış Sözleşmesi</a>’ni ve <a href="/iade-iptal/" target="_blank" rel="noopener">İade, İptal ve Garanti Koşulları</a>’nı okudum, kabul ediyorum.</span></label>
+<label><input type="checkbox" id="od-onay2"> <span>Elektronik ortamda ifa edilecek bu yazılım lisansının ifasına (lisans anahtarının gönderilmesi) derhâl başlanmasını kabul ediyorum. Mesafeli Sözleşmeler Yönetmeliği’nin 15/1-ğ maddesi uyarınca, ifanın başlamasıyla cayma hakkımı kaybedeceğimi biliyorum. (<a href="/yasal/iade-ve-cayma" target="_blank" rel="noopener">Cayma hakkı</a>)</span></label>
+</div>
+<button type="button" class="btn p od-btn" id="od-ode" disabled>Kart ile öde</button>
+<p id="od-ipucu" class="od-bos"><small>Butonun açılması için sepete ürün ekleyin ve iki onay kutusunu işaretleyin.</small></p>
+<div class="note od-durum" id="od-durum" hidden role="status" aria-live="polite"></div>
+</section>
+</div>
+</div>
+<script>
+/* AKBANK SANAL POS ENTEGRASYON NOTU (henüz etkin değil; kart numarası bu sayfada ASLA toplanmaz):
+   - Kart ödemesi, sunucu tarafında (Worker: /api/odeme/baslat) sipariş kaydı + banka imza/hash'i üretilerek başlatılacak;
+     tarayıcı Akbank'ın 3D Secure ortak ödeme sayfasına (3D Pay Hosting / güvenli ödeme sayfası) POST ile gönderilecek.
+   - Bankaya gidecek alanlar Akbank entegrasyon dokümanına göre doldurulacak: işyeri/terminal no, sipariş no, tutar (TL, 2 ondalık),
+     para birimi TRY (949), taksit, dil=tr, okUrl/failUrl = https://otonomevrak.com/odeme/sonuc (başvurudaki kayıtlı URL ile aynı domain),
+     rastgele değer ve gizli anahtarla sunucuda hesaplanan hash. Gizli anahtar yalnızca Worker secret olarak tutulur.
+   - Web_Form md.17: müşteri IP'si sunucuda cf-connecting-ip başlığından alınıp bankaya iletilecek; işyeri (sunucu) IP bilgisi bankaya bildirilecek.
+   - Sonuç dönüşünde hash doğrulanıp lisans üretimi tetiklenecek. Bu yapılana kadar kart butonu yalnızca durum bilgisi gösterir. */
+(function(){
+var K=[{"g": "Ürünler", "u": [{"id": "ogretmen-yardimcisi", "ad": "Öğretmen Yardımcısı", "alt": "", "y": 500, "t": 1000}, {"id": "rehberlik", "ad": "Rehberlik Yardımcısı", "alt": "Paketlere dahil değildir", "y": 300, "t": 600}, {"id": "sinif-rehberlik", "ad": "Sınıf Rehberlik Yardımcısı", "alt": "Hafif sürüm", "y": 300, "t": 600}, {"id": "form-toplayici", "ad": "Form Toplayıcı (Form Birleştirme) — Bireysel", "alt": "Lansman fiyatı", "y": 500, "t": 1000}, {"id": "mudur-paketi", "ad": "Müdür Paketi", "alt": "Evrak tarama + günlü takip · lansman fiyatı", "y": 1500, "t": 3000}, {"id": "evrak", "ad": "Evrak Asistanı EBYS — Bireysel", "alt": "MEB EBYS · lansman fiyatı", "y": 2000, "t": 4000}, {"id": "evrak-kurum", "ad": "Evrak Asistanı EBYS — Kurum", "alt": "10 kullanıcıya kadar", "y": 10000, "t": 20000}, {"id": "evrak-kurum20", "ad": "Evrak Asistanı EBYS — Kurum 11–20", "alt": "11–20 kullanıcı", "y": 15000, "t": 30000}, {"id": "dys", "ad": "Evrak Asistanı DYS", "alt": "Sağlık Bakanlığı DYS · lansman fiyatı", "y": 2000, "t": 4000}, {"id": "belgenet", "ad": "Evrak Asistanı Belgenet", "alt": "Belgenet / EDYS · lansman fiyatı", "y": 2000, "t": 4000}, {"id": "eokul", "ad": "Okul Pro Devamsızlık Rapor Asistanı", "alt": "Not Girişi dahil", "y": 2000, "t": 4000}, {"id": "not-girisi", "ad": "Not Girişi Asistanı", "alt": "", "y": 500, "t": 1000}, {"id": "mudur-yardimcisi", "ad": "Müdür Yardımcısı", "alt": "Not Girişi dahil", "y": 2500, "t": 5000}]}, {"g": "Paketler", "u": [{"id": "paket-oy-myp", "ad": "Öğretmen Yardımcısı + Müdür Yardımcısı", "alt": "Lansman fiyatı", "y": 2000, "t": 4000}, {"id": "es-dost", "ad": "Eş Dost paketi (2 kişilik Öğretmen Yardımcısı)", "alt": "Lansman fiyatı", "y": 750, "t": 1500}, {"id": "paket-oy-myp-eokul", "ad": "Öğretmen Yardımcısı + Müdür Yardımcısı + Okul Pro", "alt": "Lansman fiyatı", "y": 3200, "t": 6400}]}, {"g": "Okul lisansları", "u": [{"id": "okul-lisansi", "ad": "Okul lisansı (ÖY + MYP) — 50 öğretmenden az", "alt": "Tüm öğretmenler", "y": 6250, "t": 12500}, {"id": "okul-lisansi-50", "ad": "Okul lisansı (ÖY + MYP) — 50 öğretmen ve üzeri", "alt": "Tüm öğretmenler", "y": 8350, "t": 16700}, {"id": "rehberlik-okul", "ad": "Rehberlik Yardımcısı okul lisansı", "alt": "Paketlere dahil değildir", "y": 1000, "t": 2000}]}, {"g": "Form Toplayıcı kurum lisansları", "u": [{"id": "form-toplayici-okul", "ad": "Form Toplayıcı — Okul", "alt": "3 kullanıcı · lansman fiyatı", "y": 1250, "t": 2500}, {"id": "form-toplayici-ilce", "ad": "Form Toplayıcı — MEB İlçe", "alt": "7 kullanıcı · lansman fiyatı", "y": 2500, "t": 5000}, {"id": "form-toplayici-il", "ad": "Form Toplayıcı — MEB İl", "alt": "10 kullanıcı · lansman fiyatı", "y": 3500, "t": 7000}, {"id": "form-toplayici-diger-ilce", "ad": "Form Toplayıcı — Diğer kurum İlçe", "alt": "10 kullanıcı · lansman fiyatı", "y": 3500, "t": 7000}, {"id": "form-toplayici-diger-il", "ad": "Form Toplayıcı — Diğer kurum İl", "alt": "10 kullanıcı · lansman fiyatı", "y": 3500, "t": 7000}]}];
+var M={};K.forEach(function(g){g.u.forEach(function(u){M[u.id]=u})});M['form-toplayici-bireysel']=M['form-toplayici'];
+var d=document,$=function(i){return d.getElementById(i)},S='ea-sepet';
+function tl(n){return n.toLocaleString('tr-TR')+' TL'}
+function oku(){try{return JSON.parse(localStorage.getItem(S)||'[]').filter(function(x){return M[x.id]&&(x.d==='y'||x.d==='t')})}catch(e){return[]}}
+function yaz(a){try{localStorage.setItem(S,JSON.stringify(a))}catch(e){}}
+var sepet=oku();
+function donem(){return d.querySelector('input[name=od-d]:checked').value}
+function yontem(){return d.querySelector('input[name=od-y]:checked').value}
+function secimYaz(){var u=M[$('od-urun').value];$('od-secim').textContent='Seçilen: '+u.ad+' · '+(donem()==='y'?'Yıllık (1 yıl)':'Tek seferlik (ilk 1 yıl güncelleme)')+' · '+tl(donem()==='y'?u.y:u.t)}
+function ciz(){var tb=$('od-satir');tb.innerHTML='';var top=0;
+ sepet.forEach(function(x,i){var u=M[x.id],f=x.d==='y'?u.y:u.t;top+=f;var tr=d.createElement('tr');
+  tr.innerHTML='<td></td><td></td><td class="num"></td><td><button type="button" class="od-sil">Kaldır</button></td>';
+  tr.children[0].textContent=u.ad;tr.children[1].textContent=x.d==='y'?'Yıllık · 1 yıl':'Tek seferlik';tr.children[2].textContent=tl(f);
+  tr.querySelector('button').addEventListener('click',function(){sepet.splice(i,1);yaz(sepet);ciz()});tb.appendChild(tr)});
+ $('od-toplam').textContent=tl(top);$('od-bos').hidden=sepet.length>0;durumKontrol();}
+function durumKontrol(){var ok=sepet.length>0&&$('od-onay1').checked&&$('od-onay2').checked;$('od-ode').disabled=!ok;$('od-ipucu').hidden=ok;
+ $('od-ode').textContent=yontem()==='kart'?'Kart ile öde':'Havale / EFT ile sipariş ver'}
+function ozet(){var t=0;return sepet.map(function(x){var u=M[x.id],f=x.d==='y'?u.y:u.t;t+=f;return '- '+u.ad+' · '+(x.d==='y'?'Yıllık (1 yıl)':'Tek seferlik')+' · '+tl(f)}).join('\n')+'\nToplam: '+tl(t)}
+function siparisMetni(y){return 'Sipariş talebi (otonomevrak.com/odeme)\n\n'+ozet()+'\n\nÖdeme yöntemi: '+y+'\nAd soyad / unvan: '+$('od-ad').value.trim()+'\nE-posta: '+$('od-ep').value.trim()+'\nTelefon: '+$('od-tel').value.trim()+'\nFatura bilgisi: '+$('od-fat').value.trim()+'\n\nÖn Bilgilendirme Formu, Mesafeli Satış Sözleşmesi ve İade-İptal koşullarını okudum, kabul ediyorum. Lisansın ifasına derhâl başlanmasını onaylıyorum (MSY 15/1-ğ).'}
+function durum(h){var b=$('od-durum');b.innerHTML=h;b.hidden=false;b.scrollIntoView({behavior:'smooth',block:'nearest'})}
+function bilgiTamam(){var ad=$('od-ad').value.trim(),ep=$('od-ep').value.trim();if(!ad||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(ep)){durum('<b>Eksik bilgi:</b> Lütfen “Alıcı bilgileri” bölümünde ad soyad / unvan ve geçerli bir e-posta adresi yazın.');($('od-ad').value.trim()?$('od-ep'):$('od-ad')).focus();return false}return true}
+function havaleGoster(){var m=siparisMetni('Havale / EFT');
+ durum('<b>Havale / EFT ile ödeme</b><br>Akbank · Hesap adı: <b>Eyüp Şeker</b> · IBAN: <b>TR56 0004 6004 0188 8000 2028 61</b><br>Tutar: <b>'+$('od-toplam').textContent+'</b> · Açıklamaya e-posta adresinizi yazın.<br>Sipariş talebinizi aşağıdaki düğmeyle bize iletin; ödemeniz hesaba geçince lisans anahtarınız e-postanıza gönderilir.<div class="btns" style="margin-top:12px"><a class="btn p" id="od-mail">Sipariş talebini e-postayla gönder</a><a class="btn s" id="od-wa" target="_blank" rel="noopener">WhatsApp ile gönder</a></div>');
+ $('od-mail').href='mailto:info@otonomevrak.com?subject='+encodeURIComponent('Sipariş talebi – '+$('od-ad').value.trim())+'&body='+encodeURIComponent(m);
+ $('od-wa').href='https://wa.me/905531002636?text='+encodeURIComponent(m);}
+$('od-urun').addEventListener('change',secimYaz);d.querySelectorAll('input[name=od-d]').forEach(function(r){r.addEventListener('change',secimYaz)});
+d.querySelectorAll('input[name=od-y]').forEach(function(r){r.addEventListener('change',function(){$('od-durum').hidden=true;durumKontrol()})});
+$('od-onay1').addEventListener('change',durumKontrol);$('od-onay2').addEventListener('change',durumKontrol);
+$('od-ekle').addEventListener('click',function(){var id=$('od-urun').value,dn=donem();if(!sepet.some(function(x){return x.id===id&&x.d===dn}))sepet.push({id:id,d:dn});yaz(sepet);ciz();});
+$('od-ode').addEventListener('click',function(){if($('od-ode').disabled||!sepet.length)return;if(!bilgiTamam())return;
+ if(yontem()==='kart'){durum('<b>Kartla ödeme henüz etkin değil.</b> Kredi kartı / banka kartı ödemesi, Akbank Sanal POS entegrasyonu tamamlandığında bu adımda bankanın 3D Secure güvenli ödeme sayfasında alınacak; kart bilgileriniz bu siteye girilmeyecek. Şimdilik siparişinizi havale / EFT ile tamamlayabilirsiniz.<div class="btns" style="margin-top:12px"><button type="button" class="btn p" id="od-havaleye">Havale / EFT ile devam et</button></div>');
+  $('od-havaleye').addEventListener('click',function(){d.querySelector('input[name=od-y][value=havale]').checked=true;durumKontrol();havaleGoster()});}
+ else havaleGoster();});
+var q=new URLSearchParams(location.search),p=q.get('p'),dq=q.get('d');if(p&&M[p]){$('od-urun').value=M[p].id;if(dq==='t')d.querySelector('input[name=od-d][value=t]').checked=true;
+ if(!sepet.some(function(x){return x.id===M[p].id&&x.d===donem()})){sepet.push({id:M[p].id,d:donem()});yaz(sepet)}}
+secimYaz();ciz();
+})();
+</script>
+</div></main>
+<footer><div class="w"><div><b style="color:var(--tx)">Otonom Evrak — Evrak Asistanı</b> · okullar ve kamu kurumları için evrak otomasyonu<br>Satıcı: Eyüp Şeker (şahıs şirketi)<br>Adres: Kuzeykent Mahallesi 3103 Sokak Özdemir Apartmanı No:4 Kapı No:3 Yenişehir/Mersin<br>İstiklal Vergi Dairesi · Vergi no: 8010502649<br>E-posta: <a href="mailto:info@otonomevrak.com">info@otonomevrak.com</a><br>Telefon (GSM) / WhatsApp: <a href="tel:+905531002636">0553 100 26 36</a><br><span class="odeme-logolar" aria-label="Kabul edilen kartlar"><img src="/dosyalar/odeme/visa.svg" width="56" height="35" alt="Visa"><img src="/dosyalar/odeme/mastercard.svg" width="56" height="35" alt="Mastercard"><span class="ol-not">3D Secure · SSL</span></span><small>Resmî bir MEB, kurum veya TÜRKSAT ürünü değildir. Fiyatlar Türk lirasıdır (TL). © 2026 Eyüp ŞEKER · <a href="https://otonomevrak.com">otonomevrak.com</a></small></div>
+<div class="links" aria-label="Yasal metinler ve gizlilik"><b style="color:var(--tx);display:block;margin-bottom:6px">Satın alma</b><a href="/fiyatlar/">Fiyatlandırma</a><a href="/odeme/">Sepet ve ödeme</a><a href="/fiyatlar/#teslimat">Teslimat ve aktivasyon</a><a href="/iletisim/">İletişim</a><a href="/sss/">SSS</a><a href="/destek/">Destek</a><b style="color:var(--tx);display:block;margin:10px 0 6px">Yasal metinler</b><a href="/yasal/mesafeli-satis-sozlesmesi">Mesafeli Satış Sözleşmesi</a><a href="/yasal/on-bilgilendirme-formu">Ön Bilgilendirme Formu</a><a href="/iade-iptal/">İade, İptal ve Garanti</a><a href="/yasal/iade-ve-cayma">Cayma Hakkı</a><a href="/yasal/lisans-kosullari">Lisans Koşulları</a><a href="/gizlilik-kvkk/">Gizlilik ve Güvenlik Politikası</a><a href="/yasal/kvkk-ve-sorumluluk">KVKK ve Sorumluluk</a><a href="/gizlilik">Uygulama gizlilik sayfaları</a></div></div></footer></body></html>

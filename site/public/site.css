@@ -974,3 +974,32 @@ html:not([data-tema=koyu]) .saturn-bilgi{text-shadow:0 1px 2px rgba(240,226,208,
 html[data-tema=koyu] .neler > p.neler-vurgu{background:rgba(154,230,214,.10);border-left-color:var(--ac);color:var(--tx)}
 html[data-tema=koyu] .neler-liste li strong{color:#fff}
 @media (max-width:640px){.neler > p.neler-vurgu{font-size:15px;padding:9px 12px}}
+/* Ödeme logoları (Akbank Web_Form md.14) */
+.odeme-logolar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0 8px}
+.odeme-logolar img{height:35px;width:auto;display:block;border-radius:6px}
+.odeme-logolar .ol-not{font-size:13px;font-weight:700;color:var(--mut)}
+.fk-satin{display:inline-block;margin-left:8px;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
+/* Fiyat kartları ve sekmeler (fiyatlar sayfası; ürün kataloğu) */
+.fk-lead{font-weight:600;margin:8px 0 12px}
+.fk-ust{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:0 0 16px}
+.fk-sekme,.fk-donem-sec{display:flex;flex-wrap:wrap;gap:8px}
+.fk-sekme button,.fk-donem-sec button{cursor:pointer;font:inherit;font-weight:700;font-size:15px;padding:10px 16px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--tx)}
+.fk-sekme button[aria-selected=true],.fk-donem-sec button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff}
+html[data-tema=koyu] .fk-sekme button[aria-selected=true],html[data-tema=koyu] .fk-donem-sec button[aria-pressed=true]{color:#0b1526}
+.fk-donem-not{color:var(--mut);font-size:14px;margin:0 0 12px}
+.fk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin:0 0 24px}
+.fk{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--sh)}
+.fk.fk-vurgu{border:2px solid var(--ac)}
+.fk h3{margin:0 0 6px;font-size:1.12rem}
+.fk-acik{margin:0 0 10px;color:var(--mut);font-size:15px}
+.fk-fiyat{margin:0 0 10px;font-size:15px}
+.fk-fiyat b{font-size:1.7rem;color:var(--tx)}
+.fk-rozet{align-self:flex-start;font-size:12.5px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--ac);color:#fff;margin:0 0 10px}
+html[data-tema=koyu] .fk-rozet{color:#0b1526}
+.fk-dahil{margin:0 0 10px;padding-left:20px;font-size:14.5px}
+.fk-not{margin:0 0 10px;font-size:14px;color:var(--mut)}
+.fk-git{display:block;font-weight:700;margin-top:auto;padding-top:6px;cursor:pointer}
+.fk-git+.fk-git{margin-top:6px}
+.fk-git.fk-sepet{display:inline-flex;align-self:flex-start;align-items:center;min-height:42px;padding:8px 14px;border-radius:10px;background:var(--ac);color:#fff;text-decoration:none}
+html[data-tema=koyu] .fk-git.fk-sepet{color:#0b1526}
+.fk-tum summary{cursor:pointer;font-weight:800;padding:12px 0}
