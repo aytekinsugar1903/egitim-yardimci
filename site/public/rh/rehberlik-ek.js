@@ -9,7 +9,7 @@
 (function (root) {
 'use strict';
 if (typeof document === 'undefined' || typeof OY === 'undefined') return;
-var SURUM = '1.1.5';
+var SURUM = '1.1.6';
 var KAT = 'Rehberlik';
 var KAT_OGR = 'Sınıf Listeleri ve Kayıtlar';
 function PK() { return root.OY_PAKET || {}; }
@@ -471,8 +471,495 @@ function yedekEkrani() {
   w.appendChild(kC);
 }
 
+
+/* ---------------- Danışmanlık tedbiri formları (1.1.6, yalnız tam) ---------------- */
+var DT_KAYNAK_PLAN = 'Danışmanlık Tedbiri Uygulamaları El Kitabı, 1.6.5.3 Koruyucu ve Destekleyici Tedbir Kararları Uygulama Planı / Danışmanlık Tedbiri Uygulama Planı';
+var DT_KAYNAK_SUREC = 'Danışmanlık Tedbiri Uygulamaları El Kitabı, 1.6.5.4 Danışmanlık Tedbiri Çalışmalarını ve Etkilerini Değerlendirme Süreç Raporu Formu';
+var DT_KONU = [['adli', 'Adli Süreçteki Çocuk'], ['magdur', 'Mağdur Çocuk'], ['korunma', 'Korunma İhtiyacı Olan Çocuk']];
+function dtStil() {
+  stil();
+  if (document.getElementById('rhb-dt-stil')) return;
+  var s = el('style', { id: 'rhb-dt-stil' });
+  s.textContent = [
+    '.rhb-dt button,.rhb-dt input[type=checkbox],.rhb-dt input[type=radio],.rhb-dt select,.rhb-dt label[for],.oyx-adimlar button,.bar button{cursor:pointer}',
+    '.rhb-dt,.rhb-dt-tab{grid-column:1/-1}',
+    '.rhb-dt-tab{width:100%;overflow:auto}',
+    '.rhb-dt-t{border-collapse:collapse;width:100%;margin:8px 0;background:#fff}',
+    '.rhb-dt-t th,.rhb-dt-t td{border:1px solid #666;padding:4px;vertical-align:top;text-align:left}',
+    '.rhb-dt-t th{background:#eee;font-size:13px}',
+    '.rhb-dt-t input[type=text],.rhb-dt-t input[type=date],.rhb-dt-t textarea{width:100%;box-sizing:border-box;min-height:36px;font-size:15px;padding:4px 6px}',
+    '.rhb-dt-t textarea{min-height:64px;resize:vertical}',
+    '.rhb-dt-t .sil{min-width:36px;cursor:pointer}',
+    '.rhb-dt-ekle{margin:4px 0 12px;cursor:pointer}',
+    '.rhb-dt-kutu{display:flex;flex-direction:column;gap:6px;margin:6px 0}',
+    '.rhb-dt-kutu label{font-weight:600;display:flex;align-items:center;gap:8px;cursor:pointer}',
+    '.rhb-dt-not{font-size:13px;color:#333;margin:6px 0}'
+  ].join('');
+  document.head.appendChild(s);
+}
+function dtBosHedef() { return { hedef: '', faaliyet: '', gorev: '', sure: '', olcum: '' }; }
+function dtBosPlan() { return { no: '', tarih: '', konu: '', amac: '', gosterge: '' }; }
+function dtBosDeg() { return { tarih: '', kim: '', konu: '', amac: '', aciklama: '' }; }
+function dtBosIleri() { return { tarih: '', konu: '', amac: '', aciklama: '' }; }
+function dtDizi(F, k, n, bos) {
+  if (!Array.isArray(F[k])) F[k] = [];
+  while (F[k].length < n) F[k].push(bos());
+  return F[k];
+}
+function dtInp(td, obj, key, typ, upd) {
+  var i = typ === 'area' ? el('textarea', {}) : el('input', { type: typ || 'text' });
+  i.value = obj[key] || '';
+  i.addEventListener('input', function () { obj[key] = i.value; upd(); });
+  td.appendChild(i);
+  return i;
+}
+function dtSatirTablo(form, F, upd, opt) {
+  var L = dtDizi(F, opt.k, opt.min || 1, opt.bos);
+  var kap = el('div', { class: 'rhb-dt-tab' });
+  if (opt.baslik) kap.appendChild(el('h3', { text: opt.baslik }));
+  var t = el('table', { class: 'rhb-dt-t' });
+  t.appendChild(el('tr', {}, opt.head.concat(['']).map(function (h) { return el('th', { text: h }); })));
+  function ciz() {
+    t.innerHTML = '';
+    t.appendChild(el('tr', {}, opt.head.concat(['']).map(function (h) { return el('th', { text: h }); })));
+    L.forEach(function (sat, i) {
+      var tr = el('tr', {});
+      if (opt.oniz) opt.oniz(tr, sat, i);
+      opt.alanlar.forEach(function (a) { var td = el('td', {}); dtInp(td, sat, a.k, a.type, upd); tr.appendChild(td); });
+      var sil = el('button', { type: 'button', class: 'sec sil', title: 'Satırı sil', 'aria-label': 'Satırı sil', text: '−' });
+      sil.style.cursor = 'pointer';
+      sil.addEventListener('click', function () {
+        if (L.length <= (opt.minSil || 1)) { L[i] = opt.bos(); } else { L.splice(i, 1); }
+        F[opt.k] = L; ciz(); upd();
+      });
+      tr.appendChild(el('td', {}, [sil]));
+      t.appendChild(tr);
+    });
+  }
+  ciz();
+  var ekle = el('button', { type: 'button', class: 'sec rhb-dt-ekle', text: opt.ekle || '+ Satır ekle' });
+  ekle.style.cursor = 'pointer';
+  ekle.addEventListener('click', function (e) { e.preventDefault(); L.push(opt.bos()); F[opt.k] = L; ciz(); upd(); });
+  kap.appendChild(t); kap.appendChild(ekle);
+  form.appendChild(kap);
+}
+function dtHedefUI(form, F, upd, k, baslik, min) {
+  var L = dtDizi(F, k, min || 3, dtBosHedef);
+  var kap = el('div', { class: 'rhb-dt-tab' });
+  kap.appendChild(el('h3', { text: baslik }));
+  function bir(sat, i) {
+    var kutu = el('div', { class: 'rhb-kart rhb-dt' });
+    kutu.appendChild(el('div', { class: 'bar' }, [
+      el('strong', { text: (i + 1) + '. Hedef' }),
+      (function () {
+        var b = el('button', { type: 'button', class: 'sec', text: '−', title: 'Hedefi sil' });
+        b.style.cursor = 'pointer';
+        b.addEventListener('click', function () {
+          if (L.length <= 1) { L[i] = dtBosHedef(); } else { L.splice(i, 1); }
+          F[k] = L; ciz(); upd();
+        });
+        return b;
+      })()
+    ]));
+    [['hedef', 'Hedef', 'area'], ['faaliyet', 'Gerçekleştirilecek Faaliyetler', 'area'],
+      ['gorev', 'Görev Alacak Kişi/Kuruluşlar', 'text'], ['sure', 'Tarih/Süre', 'text'],
+      ['olcum', 'İlerlemenin Nasıl Ölçüleceği (Ara Değerlendirme Takviminin Oluşturulması)', 'area']
+    ].forEach(function (a) {
+      var td = el('div', {});
+      var lab = el('label', { class: 'wide' }, [a[1]]);
+      dtInp(td, sat, a[0], a[2], upd);
+      lab.appendChild(td.firstChild);
+      kutu.appendChild(lab);
+    });
+    return kutu;
+  }
+  function ciz() {
+    kap.innerHTML = '';
+    kap.appendChild(el('h3', { text: baslik }));
+    L.forEach(function (sat, i) { kap.appendChild(bir(sat, i)); });
+    var ekle = el('button', { type: 'button', class: 'sec rhb-dt-ekle', text: '+ Hedef ekle' });
+    ekle.style.cursor = 'pointer';
+    ekle.addEventListener('click', function (e) { e.preventDefault(); L.push(dtBosHedef()); F[k] = L; ciz(); upd(); });
+    kap.appendChild(ekle);
+  }
+  ciz();
+  form.appendChild(kap);
+}
+function dtOgrenciSec(form, F, upd, adAlan) {
+  adAlan = adAlan || 'adSoyad';
+  var ks = hazirSiniflar();
+  var s = el('select', {});
+  s.style.cursor = 'pointer';
+  s.appendChild(el('option', { value: '', text: ks.length ? '— Sınıf listelerimden seç —' : 'Sınıf listesi yok (Sınıf Listelerim)' }));
+  ks.forEach(function (k) {
+    var o = el('option', { value: k, text: k + ' (' + ogrenciler(k).length + ')' });
+    if (F.sinif === k) o.selected = true;
+    s.appendChild(o);
+  });
+  var oSel = el('select', {});
+  oSel.style.cursor = 'pointer';
+  function doldurOgr() {
+    oSel.innerHTML = '';
+    oSel.appendChild(el('option', { value: '', text: '— Öğrenci seç —' }));
+    ogrenciler(F.sinif).forEach(function (o) {
+      var v = o.ad + (o.no ? ' (' + o.no + ')' : '');
+      var op = el('option', { value: v, text: (o.no ? o.no + ' ' : '') + o.ad });
+      if ((F.ogrenci || '') === v || (F[adAlan] || '') === o.ad) op.selected = true;
+      oSel.appendChild(op);
+    });
+  }
+  doldurOgr();
+  s.addEventListener('change', function () { F.sinif = s.value; doldurOgr(); upd(); });
+  oSel.addEventListener('change', function () {
+    F.ogrenci = oSel.value;
+    var ad = String(oSel.value || '').replace(/\s*\(\d+\)\s*$/, '').trim();
+    if (ad) F[adAlan] = ad;
+    upd();
+  });
+  form.appendChild(el('label', {}, ['Sınıf/Şube (listeden seçim)', s]));
+  form.appendChild(el('label', {}, ['Öğrenci (listeden seçim)', oSel]));
+}
+function dtAlan(form, F, upd, k, lab, typ) {
+  var i;
+  if (typ === 'area') { i = el('textarea', { rows: '4' }); i.value = F[k] || ''; }
+  else { i = el('input', { type: typ || 'text', value: F[k] || '' }); }
+  i.addEventListener('input', function () { F[k] = i.value; if (k === 'adSoyad' || k === 'cocukAd') F.ogrenci = F.ogrenci || i.value; upd(); });
+  form.appendChild(el('label', { class: typ === 'area' ? 'wide' : '' }, [lab, i]));
+  return i;
+}
+function dtKutular(form, F, upd, k, secenek) {
+  F[k] = F[k] || {};
+  var kutu = el('div', { class: 'rhb-dt-kutu wide' });
+  kutu.appendChild(el('div', { text: 'Danışmanlık Tedbirinin Konusu' }));
+  secenek.forEach(function (c) {
+    var cb = el('input', { type: 'checkbox' });
+    cb.checked = !!F[k][c[0]];
+    cb.style.cursor = 'pointer';
+    cb.addEventListener('change', function () { F[k][c[0]] = cb.checked; upd(); });
+    var lab = el('label', {}, [cb, ' ' + c[1]]);
+    lab.style.cursor = 'pointer';
+    kutu.appendChild(lab);
+  });
+  form.appendChild(kutu);
+}
+function dtKutuYazi(sec) {
+  return DT_KONU.map(function (c) { return (sec && sec[c[0]] ? '☑ ' : '☐ ') + c[1]; }).join('\n');
+}
+function dtDoluluk(L, keys) {
+  return (L || []).filter(function (s) { return keys.some(function (k) { return String(s[k] || '').trim(); }); });
+}
+function dtHedefBlok(o, baslik, L) {
+  o.push({ t: 'h2', x: baslik });
+  var list = (L && L.length) ? L : [dtBosHedef()];
+  list.forEach(function (h, i) {
+    o.push({ t: 'kv', rows: [
+      [(i + 1) + '.Hedef', h.hedef || ''],
+      ['Gerçekleştirilecek Faaliyetler', h.faaliyet || ''],
+      ['Görev Alacak Kişi/Kuruluşlar', h.gorev || ''],
+      ['Tarih/Süre', h.sure || ''],
+      ['İlerlemenin Nasıl Ölçüleceği (Ara Değerlendirme Takviminin Oluşturulması)', h.olcum || '']
+    ] });
+  });
+}
+function dtPlanVarsayilan() {
+  var cocuk = [], aile = [], i;
+  for (i = 1; i <= 8; i++) { var a = dtBosPlan(); a.no = String(i); cocuk.push(a); }
+  for (i = 1; i <= 8; i++) { var b = dtBosPlan(); b.no = String(i); aile.push(b); }
+  return {
+    tarih: bugun(), sinif: '', ogrenci: '', adSoyad: '',
+    mahkeme: '', kararTarihNo: '', tedbirTurSure: '', tedbirNeden: '', tebligTarih: '',
+    gorevliAd: '', kurumGorev: '', iletisim: '', planTarih: bugun(),
+    tc: '', dogum: '', ogrenim: '', anneBaba: '', anneBabaDurum: '',
+    velayet: '', kiminle: '', adresTel: '',
+    veliAd: '', yakinlik: '', veliTc: '', veliTel: '', sorunAlan: '',
+    cocukHedef: [dtBosHedef(), dtBosHedef(), dtBosHedef()],
+    aileHedef: [dtBosHedef(), dtBosHedef(), dtBosHedef()],
+    baskaHusus: '',
+    cocukGorusme: cocuk, aileGorusme: aile,
+    gorevliUnvan: '', hakimTarih: '', hakimAd: ''
+  };
+}
+function dtPlanBuild(p, F) {
+  var o = [];
+  o.push({ t: 'h1', x: '1.6.5.3. KORUYUCU VE DESTEKLEYİCİ TEDBİR KARARLARI UYGULAMA PLANI' });
+  o.push({ t: 'h2', x: 'TEDBİR KARARI BİLGİLERİ' });
+  o.push({ t: 'kv', rows: [
+    ['Kararı Veren Mahkeme', F.mahkeme || ''],
+    ['Karar Tarihi ve Numarası', F.kararTarihNo || ''],
+    ['Tedbir Kararının Türü ve Süresi', F.tedbirTurSure || ''],
+    ['Tedbir Kararının Verilme Nedeni', F.tedbirNeden || ''],
+    ['Kararın Uygulayıcıya Tebliğ Tarihi', F.tebligTarih ? trd(F.tebligTarih) : ''],
+    ['Uygulama Görevlisinin Adı Soyadı', F.gorevliAd || p.ad || ''],
+    ['Kurumu ve Görevi', F.kurumGorev || ''],
+    ['İletişim Bilgileri', F.iletisim || ''],
+    ['Uygulama Planı Hazırlama Tarihi', F.planTarih ? trd(F.planTarih) : '']
+  ] });
+  o.push({ t: 'h2', x: 'ÇOCUĞUN BİLGİLERİ' });
+  o.push({ t: 'kv', rows: [
+    ['Adı-Soyadı', F.adSoyad || F.ogrenci || ''],
+    ['T.C. Kimlik No', F.tc || ''],
+    ['Doğum Yeri-Tarihi', F.dogum || ''],
+    ['Öğrenim Durumu', F.ogrenim || ''],
+    ['Anne Adı/Baba Adı', F.anneBaba || ''],
+    ['Anne-Baba sağ mı, birlikte mi?', F.anneBabaDurum || ''],
+    ['Velayet, Vesayet veya Kayyumluğa İlişkin Düzenlemeler (varsa)', F.velayet || ''],
+    ['Kiminle Yaşadığı', F.kiminle || ''],
+    ['Adres ve Telefon', F.adresTel || '']
+  ] });
+  o.push({ t: 'h2', x: 'VELİSİ VEYA KANUNİ TEMSİLCİSİ (Velayet, Vesayet veya Kayyum)' });
+  o.push({ t: 'kv', rows: [
+    ['Adı ve Soyadı', F.veliAd || ''],
+    ['Çocuğa Yakınlığı', F.yakinlik || ''],
+    ['T.C. Kimlik No', F.veliTc || ''],
+    ['Telefonu', F.veliTel || '']
+  ] });
+  o.push({ t: 'h2', x: 'Ön Görüşme Sonucunda Belirlenen Sorun Alanı/Alanları' });
+  o.push({ t: 'p', x: F.sorunAlan || '' });
+  o.push({ t: 'note', x: 'Veli ve çocuk ile gerçekleştirilen ön görüşme ile Çocuk ve Aile Tanıma Formu uygulaması sonrasında elde edilen veriler doğrultusunda yasal süre içerisinde oluşturularak ilgili mahkemeye sunulur (Bknz. 1.6.3 Koruyucu ve Destekleyici Tedbir Kararları Uygulama Planı).' });
+  o.push({ t: 'h2', x: 'SORUN ALANLARININ ÇÖZÜMÜ İÇİN ULAŞILMASI PLANLANAN HEDEFLER (Hedef Sayısı İhtiyaca Göre Belirlenir)' });
+  dtHedefBlok(o, 'ÇOCUĞA İLİŞKİN HEDEFLER', dtDoluluk(F.cocukHedef, ['hedef', 'faaliyet', 'gorev', 'sure', 'olcum']).length ? dtDoluluk(F.cocukHedef, ['hedef', 'faaliyet', 'gorev', 'sure', 'olcum']) : (F.cocukHedef || [dtBosHedef()]));
+  dtHedefBlok(o, 'AİLEYE İLİŞKİN HEDEFLER', dtDoluluk(F.aileHedef, ['hedef', 'faaliyet', 'gorev', 'sure', 'olcum']).length ? dtDoluluk(F.aileHedef, ['hedef', 'faaliyet', 'gorev', 'sure', 'olcum']) : (F.aileHedef || [dtBosHedef()]));
+  o.push({ t: 'h2', x: 'Mahkeme kararı dışında gözlenen farklı bir husus var ise aşağıda belirtiniz.' });
+  o.push({ t: 'p', x: F.baskaHusus || '' });
+  o.push({ t: 'h1', x: 'DANIŞMANLIK TEDBİRİ UYGULAMA PLANI' });
+  o.push({ t: 'h2', x: 'Genel Amaç ve Kazanımlar' });
+  function planSatir(grup, L) {
+    var dolu = (L || []).slice();
+    if (!dtDoluluk(dolu, ['tarih', 'konu', 'amac', 'gosterge', 'no']).length) {
+      dolu = [];
+      for (var i = 1; i <= 8; i++) { var s = dtBosPlan(); s.no = String(i); dolu.push(s); }
+    }
+    return dolu.map(function (s, i) {
+      return [grup, s.no || String(i + 1), s.tarih ? (/^\d{4}-\d\d-\d\d$/.test(s.tarih) ? trd(s.tarih) : s.tarih) : '', s.konu || '', s.amac || '', s.gosterge || ''];
+    });
+  }
+  o.push({ t: 'table', head: ['Görüşme Yapılacak Kişi', 'Görüşme No', 'Görüşmenin Tarihi', 'Görüşmenin Konusu / Modülü', 'Görüşmenin Amaç ve Kazanımı', 'Görüşmenin Başarı Göstergeleri'],
+    rows: planSatir('Çocuk', F.cocukGorusme).concat(planSatir('Aile', F.aileGorusme)), tall: true });
+  o.push({ t: 'kv', rows: [
+    ['Uygulama Görevlisinin Adı Soyadı', F.gorevliAd || p.ad || ''],
+    ['Ünvanı', F.gorevliUnvan || ''],
+    ['İmza', '']
+  ] });
+  o.push({ t: 'h2', x: 'Hâkim Onayı' });
+  o.push({ t: 'kv', rows: [
+    ['Tarih', F.hakimTarih ? trd(F.hakimTarih) : '…… / …… / ……..'],
+    ['Adı Soyadı', F.hakimAd || ''],
+    ['İmza', '']
+  ] });
+  return o;
+}
+function dtPlanEkrani() {
+  dtStil();
+  OYX.ui.wizard({
+    id: 'rhb_dt_plan',
+    baslik: 'Danışmanlık Tedbiri Uygulama Planı (1.6.5.3)',
+    kaynak: DT_KAYNAK_PLAN,
+    defaults: dtPlanVarsayilan,
+    build: dtPlanBuild,
+    prefill: false,
+    yukle: function (F) {
+      if (!F.gorevliAd && P().ad) F.gorevliAd = P().ad;
+    },
+    steps: [
+      { ad: 'Tedbir ve çocuk bilgileri', render: function (form, F, upd) {
+        form.classList.add('rhb-dt');
+        dtOgrenciSec(form, F, upd, 'adSoyad');
+        dtAlan(form, F, upd, 'adSoyad', 'Çocuğun Adı-Soyadı', 'text');
+        dtAlan(form, F, upd, 'tc', 'T.C. Kimlik No', 'text');
+        dtAlan(form, F, upd, 'dogum', 'Doğum Yeri-Tarihi', 'text');
+        dtAlan(form, F, upd, 'ogrenim', 'Öğrenim Durumu', 'text');
+        dtAlan(form, F, upd, 'anneBaba', 'Anne Adı/Baba Adı', 'text');
+        dtAlan(form, F, upd, 'anneBabaDurum', 'Anne-Baba sağ mı, birlikte mi?', 'text');
+        dtAlan(form, F, upd, 'velayet', 'Velayet, Vesayet veya Kayyumluğa İlişkin Düzenlemeler (varsa)', 'area');
+        dtAlan(form, F, upd, 'kiminle', 'Kiminle Yaşadığı', 'text');
+        dtAlan(form, F, upd, 'adresTel', 'Adres ve Telefon', 'area');
+        dtAlan(form, F, upd, 'mahkeme', 'Kararı Veren Mahkeme', 'text');
+        dtAlan(form, F, upd, 'kararTarihNo', 'Karar Tarihi ve Numarası', 'text');
+        dtAlan(form, F, upd, 'tedbirTurSure', 'Tedbir Kararının Türü ve Süresi', 'text');
+        dtAlan(form, F, upd, 'tedbirNeden', 'Tedbir Kararının Verilme Nedeni', 'area');
+        dtAlan(form, F, upd, 'tebligTarih', 'Kararın Uygulayıcıya Tebliğ Tarihi', 'date');
+        dtAlan(form, F, upd, 'gorevliAd', 'Uygulama Görevlisinin Adı Soyadı', 'text');
+        dtAlan(form, F, upd, 'kurumGorev', 'Kurumu ve Görevi', 'text');
+        dtAlan(form, F, upd, 'iletisim', 'İletişim Bilgileri', 'text');
+        dtAlan(form, F, upd, 'planTarih', 'Uygulama Planı Hazırlama Tarihi', 'date');
+        form.appendChild(el('h3', { text: 'Velisi veya kanuni temsilcisi', style: 'grid-column:1/-1' }));
+        dtAlan(form, F, upd, 'veliAd', 'Adı ve Soyadı', 'text');
+        dtAlan(form, F, upd, 'yakinlik', 'Çocuğa Yakınlığı', 'text');
+        dtAlan(form, F, upd, 'veliTc', 'T.C. Kimlik No', 'text');
+        dtAlan(form, F, upd, 'veliTel', 'Telefonu', 'text');
+        dtAlan(form, F, upd, 'sorunAlan', 'Ön Görüşme Sonucunda Belirlenen Sorun Alanı/Alanları', 'area');
+      } },
+      { ad: 'Hedefler', render: function (form, F, upd) {
+        form.classList.add('rhb-dt');
+        form.appendChild(el('p', { class: 'rhb-dt-not', text: 'Hedef sayısı ihtiyaca göre belirlenir. + ile ekleyin, − ile çıkarın.' }));
+        dtHedefUI(form, F, upd, 'cocukHedef', 'Çocuğa ilişkin hedefler', 3);
+        dtHedefUI(form, F, upd, 'aileHedef', 'Aileye ilişkin hedefler', 3);
+        dtAlan(form, F, upd, 'baskaHusus', 'Mahkeme kararı dışında gözlenen farklı bir husus var ise aşağıda belirtiniz.', 'area');
+      } },
+      { ad: 'Görüşme planı ve onay', render: function (form, F, upd) {
+        form.classList.add('rhb-dt');
+        dtSatirTablo(form, F, upd, {
+          k: 'cocukGorusme', min: 8, minSil: 1, bos: dtBosPlan, ekle: '+ Çocuk görüşmesi ekle',
+          baslik: 'Çocuk ile yapılacak görüşmeler',
+          head: ['Görüşme No', 'Görüşmenin Tarihi', 'Görüşmenin Konusu / Modülü', 'Görüşmenin Amaç ve Kazanımı', 'Görüşmenin Başarı Göstergeleri'],
+          alanlar: [{ k: 'no' }, { k: 'tarih', type: 'date' }, { k: 'konu' }, { k: 'amac', type: 'area' }, { k: 'gosterge', type: 'area' }]
+        });
+        dtSatirTablo(form, F, upd, {
+          k: 'aileGorusme', min: 8, minSil: 1, bos: dtBosPlan, ekle: '+ Aile görüşmesi ekle',
+          baslik: 'Aile ile yapılacak görüşmeler',
+          head: ['Görüşme No', 'Görüşmenin Tarihi', 'Görüşmenin Konusu / Modülü', 'Görüşmenin Amaç ve Kazanımı', 'Görüşmenin Başarı Göstergeleri'],
+          alanlar: [{ k: 'no' }, { k: 'tarih', type: 'date' }, { k: 'konu' }, { k: 'amac', type: 'area' }, { k: 'gosterge', type: 'area' }]
+        });
+        dtAlan(form, F, upd, 'gorevliAd', 'Uygulama Görevlisinin Adı Soyadı', 'text');
+        dtAlan(form, F, upd, 'gorevliUnvan', 'Ünvanı', 'text');
+        dtAlan(form, F, upd, 'hakimTarih', 'Hâkim Onayı Tarihi', 'date');
+        dtAlan(form, F, upd, 'hakimAd', 'Hâkim Adı Soyadı', 'text');
+        form.appendChild(el('p', { class: 'rhb-dt-not', text: 'İmza alanları çıktıda boş bırakılır; buradan imza atılmaz.' }));
+      } }
+    ]
+  });
+}
+function dtSurecVarsayilan() {
+  var cocuk = [], aile = [], i;
+  for (i = 0; i < 6; i++) cocuk.push(dtBosIleri());
+  for (i = 0; i < 6; i++) aile.push(dtBosIleri());
+  var deg = [];
+  for (i = 0; i < 8; i++) deg.push(dtBosDeg());
+  return {
+    tarih: bugun(), sinif: '', ogrenci: '', cocukAd: '',
+    mahkeme: '', anneBaba: '', cinsiyet: '', dogum: '', egitim: '', adres: '',
+    konu: {}, kararTarihNo: '', raporBas: '', raporBit: '',
+    gorevliAd: '', kurumGorev: '', iletisim: '',
+    gorusmeler: deg,
+    hedeflerEtkili: '', gelisme: '', faydaliCalisma: '',
+    cocukIleri: cocuk, aileIleri: aile,
+    unvan: '', imzaTarih: bugun()
+  };
+}
+function dtSurecBuild(p, F) {
+  var o = [];
+  o.push({ t: 'h1', x: '1.6.5.4. DANIŞMANLIK TEDBİRİ ÇALIŞMALARINI VE ETKİLERİNİ DEĞERLENDİRME SÜREÇ RAPORU FORMU' });
+  o.push({ t: 'kv', rows: [
+    ['Tedbir Kararını Veren Mahkeme', F.mahkeme || ''],
+    ['Çocuğun Adı ve Soyadı', F.cocukAd || F.ogrenci || ''],
+    ['Anne Baba Adı', F.anneBaba || ''],
+    ['Cinsiyeti', F.cinsiyet || ''],
+    ['Doğum Yeri ve Tarihi', F.dogum || ''],
+    ['Eğitim Durumu', F.egitim || ''],
+    ['Oturum Adresi', F.adres || ''],
+    ['Danışmanlık Tedbirinin Konusu', dtKutuYazi(F.konu)],
+    ['Mahkeme Karar Tarihi, Dosya Numarası', F.kararTarihNo || ''],
+    ['Rapor Dönemi', (F.raporBas ? trd(F.raporBas) : '…/ …/ 20....') + ' - ' + (F.raporBit ? trd(F.raporBit) : '…/ …/ 20….')],
+    ['Uygulama Görevlisinin Adı ve Soyadı', F.gorevliAd || p.ad || ''],
+    ['Kurumu ve Görevi', F.kurumGorev || ''],
+    ['İletişim Bilgileri', F.iletisim || '']
+  ] });
+  o.push({ t: 'note', x: 'Bu rapor en geç üçer aylık periyotlar halinde ilgili mahkemeye sunulur. Rapor dönemindeki danışmanlık tedbiri uygulama planını amaçları ile kısaca yazınız.' });
+  o.push({ t: 'h2', x: 'ÇOCUK VE AİLE İLE GERÇEKLEŞTİRİLEN GÖRÜŞMELERİN DEĞERLENDİRİLMESİ' });
+  var g = dtDoluluk(F.gorusmeler, ['tarih', 'kim', 'konu', 'amac', 'aciklama']);
+  if (!g.length) g = [dtBosDeg(), dtBosDeg(), dtBosDeg(), dtBosDeg()];
+  o.push({ t: 'table', tall: true, head: ['Görüşmenin Gerçekleştiği Tarih', 'Görüşmenin Kiminle Gerçekleştirildiği', 'Görüşmenin Konusu/Modülü', 'Görüşmenin Amaç ve Kazanımı', 'Açıklama'],
+    rows: g.map(function (s) { return [s.tarih ? (/^\d{4}-\d\d-\d\d$/.test(s.tarih) ? trd(s.tarih) : s.tarih) : '', s.kim || '', s.konu || '', s.amac || '', s.aciklama || '']; }) });
+  o.push({ t: 'note', x: 'Danışmanlık tedbiri hizmetleri kapsamında planlanan görüşmelerin değerlendirmesine ilişkin bilgileri kısaca yazınız.' });
+  o.push({ t: 'h2', x: 'Hedeflere ilişkin çalışmalar etkili oldu mu? “Evet” ise nasıl bu karara vardığınızı kısaca açıklayınız. “Hayır” ise neden ulaşılamadığını açıklayın' });
+  o.push({ t: 'p', x: F.hedeflerEtkili || '' });
+  o.push({ t: 'h2', x: 'Çocuğun nasıl bir gelişme gösterdiğini, gayretini ve başarısını değerlendiriniz.' });
+  o.push({ t: 'p', x: F.gelisme || '' });
+  o.push({ t: 'h2', x: 'Çocuk hakkında yapılmasının faydalı olacağını düşündüğünüz herhangi bir çalışma var mıdır? Evet ise nedenleri ile birlikte bu çalışmaları açıklayınız.' });
+  o.push({ t: 'p', x: F.faydaliCalisma || '' });
+  o.push({ t: 'h2', x: 'ÇOCUK VE AİLE İLE PLANLANAN GÖRÜŞMELER' });
+  function ileriSatir(grup, L) {
+    var dolu = dtDoluluk(L, ['tarih', 'konu', 'amac', 'aciklama']);
+    if (!dolu.length) {
+      dolu = [];
+      for (var i = 0; i < 6; i++) dolu.push(dtBosIleri());
+    }
+    return dolu.map(function (s) {
+      return [grup, s.tarih ? (/^\d{4}-\d\d-\d\d$/.test(s.tarih) ? trd(s.tarih) : s.tarih) : '', s.konu || '', s.amac || '', s.aciklama || ''];
+    });
+  }
+  o.push({ t: 'table', tall: true, head: ['Görüşme Yapılacak Kişi', 'Planlanan Görüşme Tarihleri', 'Planlanan Görüşmenin Konusu/Modülü', 'Planlanan Görüşmenin Amaç ve Kazanımı', 'Açıklama'],
+    rows: ileriSatir('Çocuk', F.cocukIleri).concat(ileriSatir('Aile', F.aileIleri)) });
+  o.push({ t: 'h2', x: 'Danışmanlık Tedbirini Uygulayanın' });
+  o.push({ t: 'kv', rows: [
+    ['Adı Soyadı', F.gorevliAd || p.ad || ''],
+    ['Ünvanı', F.unvan || ''],
+    ['Tarih', F.imzaTarih ? trd(F.imzaTarih) : ''],
+    ['İmza', '']
+  ] });
+  o.push({ t: 'note', x: 'Not: Bu form, tedbir kararının devam ettirilmesine ihtiyaç duyulduğunu belirten uygulayıcıların planladıkları çalışmaları süreç raporuna ek olarak mahkemeye sunmaları amacıyla hazırlanmıştır.' });
+  o.push({ t: 'note', x: 'Bir sonraki rapor dönemine kadar planlanan danışmanlık tedbiri uygulama planını amaçları ile kısaca yazınız.' });
+  return o;
+}
+function dtSurecEkrani() {
+  dtStil();
+  OYX.ui.wizard({
+    id: 'rhb_dt_surec',
+    baslik: 'Danışmanlık Tedbiri Süreç Raporu Formu (1.6.5.4)',
+    kaynak: DT_KAYNAK_SUREC,
+    defaults: dtSurecVarsayilan,
+    build: dtSurecBuild,
+    prefill: false,
+    yukle: function (F) {
+      if (!F.gorevliAd && P().ad) F.gorevliAd = P().ad;
+    },
+    steps: [
+      { ad: 'Kimlik ve tedbir bilgileri', render: function (form, F, upd) {
+        form.classList.add('rhb-dt');
+        dtOgrenciSec(form, F, upd, 'cocukAd');
+        dtAlan(form, F, upd, 'cocukAd', 'Çocuğun Adı ve Soyadı', 'text');
+        dtAlan(form, F, upd, 'anneBaba', 'Anne Baba Adı', 'text');
+        dtAlan(form, F, upd, 'cinsiyet', 'Cinsiyeti', 'text');
+        dtAlan(form, F, upd, 'dogum', 'Doğum Yeri ve Tarihi', 'text');
+        dtAlan(form, F, upd, 'egitim', 'Eğitim Durumu', 'text');
+        dtAlan(form, F, upd, 'adres', 'Oturum Adresi', 'area');
+        dtAlan(form, F, upd, 'mahkeme', 'Tedbir Kararını Veren Mahkeme', 'text');
+        dtKutular(form, F, upd, 'konu', DT_KONU);
+        dtAlan(form, F, upd, 'kararTarihNo', 'Mahkeme Karar Tarihi, Dosya Numarası', 'text');
+        dtAlan(form, F, upd, 'raporBas', 'Rapor Dönemi (başlangıç)', 'date');
+        dtAlan(form, F, upd, 'raporBit', 'Rapor Dönemi (bitiş)', 'date');
+        dtAlan(form, F, upd, 'gorevliAd', 'Uygulama Görevlisinin Adı ve Soyadı', 'text');
+        dtAlan(form, F, upd, 'kurumGorev', 'Kurumu ve Görevi', 'text');
+        dtAlan(form, F, upd, 'iletisim', 'İletişim Bilgileri', 'text');
+      } },
+      { ad: 'Gerçekleşen görüşmeler ve değerlendirme', render: function (form, F, upd) {
+        form.classList.add('rhb-dt');
+        form.appendChild(el('p', { class: 'rhb-dt-not', text: 'Planlanan görüşmelerin değerlendirmesini kısaca yazınız. Örnek satır: tarih gg/aa/yy, kiminle Çocuk/Anne/Baba/Bakım veren.' }));
+        dtSatirTablo(form, F, upd, {
+          k: 'gorusmeler', min: 8, minSil: 1, bos: dtBosDeg, ekle: '+ Görüşme ekle',
+          baslik: 'Çocuk ve aile ile gerçekleştirilen görüşmelerin değerlendirilmesi',
+          head: ['Görüşmenin Gerçekleştiği Tarih', 'Görüşmenin Kiminle Gerçekleştirildiği', 'Görüşmenin Konusu/Modülü', 'Görüşmenin Amaç ve Kazanımı', 'Açıklama'],
+          alanlar: [{ k: 'tarih', type: 'date' }, { k: 'kim' }, { k: 'konu' }, { k: 'amac', type: 'area' }, { k: 'aciklama', type: 'area' }]
+        });
+        dtAlan(form, F, upd, 'hedeflerEtkili', 'Hedeflere ilişkin çalışmalar etkili oldu mu? “Evet” ise nasıl bu karara vardığınızı kısaca açıklayınız. “Hayır” ise neden ulaşılamadığını açıklayın', 'area');
+        dtAlan(form, F, upd, 'gelisme', 'Çocuğun nasıl bir gelişme gösterdiğini, gayretini ve başarısını değerlendiriniz.', 'area');
+        dtAlan(form, F, upd, 'faydaliCalisma', 'Çocuk hakkında yapılmasının faydalı olacağını düşündüğünüz herhangi bir çalışma var mıdır? Evet ise nedenleri ile birlikte bu çalışmaları açıklayınız.', 'area');
+      } },
+      { ad: 'Planlanan görüşmeler ve imza', render: function (form, F, upd) {
+        form.classList.add('rhb-dt');
+        dtSatirTablo(form, F, upd, {
+          k: 'cocukIleri', min: 6, minSil: 1, bos: dtBosIleri, ekle: '+ Çocuk görüşmesi ekle',
+          baslik: 'Çocuk ile planlanan görüşmeler',
+          head: ['Planlanan Görüşme Tarihleri', 'Planlanan Görüşmenin Konusu/Modülü', 'Planlanan Görüşmenin Amaç ve Kazanımı', 'Açıklama'],
+          alanlar: [{ k: 'tarih', type: 'date' }, { k: 'konu' }, { k: 'amac', type: 'area' }, { k: 'aciklama', type: 'area' }]
+        });
+        dtSatirTablo(form, F, upd, {
+          k: 'aileIleri', min: 6, minSil: 1, bos: dtBosIleri, ekle: '+ Aile görüşmesi ekle',
+          baslik: 'Aile ile planlanan görüşmeler',
+          head: ['Planlanan Görüşme Tarihleri', 'Planlanan Görüşmenin Konusu/Modülü', 'Planlanan Görüşmenin Amaç ve Kazanımı', 'Açıklama'],
+          alanlar: [{ k: 'tarih', type: 'date' }, { k: 'konu' }, { k: 'amac', type: 'area' }, { k: 'aciklama', type: 'area' }]
+        });
+        dtAlan(form, F, upd, 'gorevliAd', 'Danışmanlık Tedbirini Uygulayanın Adı Soyadı', 'text');
+        dtAlan(form, F, upd, 'unvan', 'Ünvanı', 'text');
+        dtAlan(form, F, upd, 'imzaTarih', 'Tarih', 'date');
+        form.appendChild(el('p', { class: 'rhb-dt-not', text: 'İmza alanı çıktıda boş bırakılır; buradan imza atılmaz. Bu bölüm, tedbirin devamı öneriliyorsa bir sonraki dönem planını mahkemeye ek olarak sunmak içindir.' }));
+      } }
+    ]
+  });
+}
+
 /* ---------------- kayıt ve kanca ---------------- */
-var EKRAN = { rhb_rapor: raporEkrani, rhb_icmal: icmalEkrani, rhb_erehberlik: erhEkrani, rhb_hedef: hedefEkrani, rhb_yedek: yedekEkrani };
+var EKRAN = { rhb_rapor: raporEkrani, rhb_icmal: icmalEkrani, rhb_erehberlik: erhEkrani, rhb_hedef: hedefEkrani, rhb_yedek: yedekEkrani, rhb_dt_plan: dtPlanEkrani, rhb_dt_surec: dtSurecEkrani };
 function sablonlar() {
   var L = [
     ['rhb_hedef', KAT, 'Yıllık Hedef ve Etkinlik Bankası (' + ey0() + ')'],
@@ -480,7 +967,11 @@ function sablonlar() {
     ['rhb_rapor', KAT_OGR, 'Sınıf Rapor Dosyası (rehberlik servisine)'],
     ['rhb_yedek', KAT_OGR, 'Şifreli Yedek ve Sınıf Devri']
   ];
-  if (TUR() === 'tam') L.push(['rhb_icmal', KAT, 'Okul Rehberlik İcmali (sınıf raporlarını birleştir)']);
+  if (TUR() === 'tam') {
+    L.push(['rhb_icmal', KAT, 'Okul Rehberlik İcmali (sınıf raporlarını birleştir)']);
+    L.push(['rhb_dt_plan', KAT, 'Danışmanlık Tedbiri Uygulama Planı (1.6.5.3)']);
+    L.push(['rhb_dt_surec', KAT, 'Danışmanlık Tedbiri Süreç Raporu Formu (1.6.5.4)']);
+  }
   L.forEach(function (x) { if (OY.get(x[0])) return; OY.T.push({ id: x[0], kat: x[1], baslik: x[2], kaynak: 'Rehberlik Yardımcısı ' + SURUM + ' (özgün)', alan: [], oyx: true, build: function () { return []; } }); });
 }
 function kanca() {
@@ -502,5 +993,5 @@ function kanca() {
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(kanca, 0); });
 else setTimeout(kanca, 0);
 
-root.RHB11 = { SURUM: SURUM, raporVeri: raporVeri, icBuild: icBuild, topla: topla, icEkle: icEkle, icRaporlar: icRaporlar, sifrele: sifrele, coz: coz, devirVeri: devirVeri, devirAl: devirAl, tumVeri: tumVeri, HEDEF: HEDEF, planSatirlari: planSatirlari };
+root.RHB11 = { SURUM: SURUM, raporVeri: raporVeri, icBuild: icBuild, topla: topla, icEkle: icEkle, icRaporlar: icRaporlar, sifrele: sifrele, coz: coz, devirVeri: devirVeri, devirAl: devirAl, tumVeri: tumVeri, HEDEF: HEDEF, planSatirlari: planSatirlari, dtPlanBuild: dtPlanBuild, dtSurecBuild: dtSurecBuild, dtPlanVarsayilan: dtPlanVarsayilan, dtSurecVarsayilan: dtSurecVarsayilan };
 })(typeof window !== 'undefined' ? window : this);

@@ -206,7 +206,8 @@ var KAYIT_AD = {
   rehber_ogrenci_gorusme: 'Öğrenci görüşmesi', rhb_bireysel: 'Bireysel görüşme (rehberlik servisi)', rehber_veli_gorusme: 'Veli görüşmesi',
   rehber_ev_ziyareti: 'Ev ziyareti', rehber_aile_bilgi: 'Aile bilgi formu', rehber_gozlem: 'Öğrenci gözlem formu', rehber_rpd_yonlendirme: 'Rehberlik servisine yönlendirme',
   rhb_sosyometri: 'Sosyometri / Kimdir Bu? uygulaması', rhb_risk: 'Sınıf risk haritası', ev_bep: 'BEP', bep_zep: 'BEP / ZEP planı', ev_kaynastirma: 'Kaynaştırma dönem değerlendirmesi',
-  veli: 'Veli toplantısı', bep: 'BEP geliştirme birimi toplantısı', deo_izleme: 'Destek eğitim odası izleme', evde_rapor: 'Evde eğitim dönem raporu'
+  veli: 'Veli toplantısı', bep: 'BEP geliştirme birimi toplantısı', deo_izleme: 'Destek eğitim odası izleme', evde_rapor: 'Evde eğitim dönem raporu',
+  rhb_dt_plan: 'Danışmanlık tedbiri uygulama planı', rhb_dt_surec: 'Danışmanlık tedbiri süreç raporu'
 };
 function kayitlar() { return LS(KEY_K, []); }
 function kayitEkle(id, F) {

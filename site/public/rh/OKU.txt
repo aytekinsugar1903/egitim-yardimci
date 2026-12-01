@@ -1,9 +1,9 @@
-Rehberlik Yardımcısı 1.1.5 (tam sürüm: rehber öğretmen / psikolojik danışman)
+Rehberlik Yardımcısı 1.1.6 (tam sürüm: rehber öğretmen / psikolojik danışman)
 Evrak Asistanı · Eyüp ŞEKER
 
 Sınıf rehber öğretmenleri ve rehber öğretmenler (psikolojik danışmanlar) için:
 - Sınıf Listelerim: e-Okul Sınıf Listesi (.xls) ya da e-Okul Not Girişi Asistanı'ndan "sinif-listeleri.json".
-- Rehberlik formları: öğrenci ve veli görüşme, ev ziyareti, aile bilgi, gözlem, rehberlik servisine yönlendirme, bireysel görüşme kayıt formu.
+- Rehberlik formları: öğrenci ve veli görüşme, ev ziyareti, aile bilgi, gözlem, rehberlik servisine yönlendirme, bireysel görüşme kayıt formu; danışmanlık tedbiri uygulama planı (1.6.5.3) ve süreç raporu (1.6.5.4).
 - Sosyometri ve "Kimdir Bu?" (sosyogram PNG), Sınıf Risk Haritası.
 - Sınıf Rehberlik Yıllık Planı (örnek temalarla), Aylık Faaliyet Raporu ve Yıl Sonu Raporu ("Kayıtlardan doldur").
 - BEP / ZEP (74 örnek hedef), kaynaştırma değerlendirme, BEP birimi tutanağı, destek eğitim odası ve evde eğitim formları.
@@ -42,3 +42,6 @@ Not: Öğretmen Yardımcısı ile aynı bilgisayarda aynı tarayıcıda açılı
 
 1.1.5
 - Gizlilik metninde veri sorumlusu iletişim adresi info@otonomevrak.com olarak güncellendi. Başka değişiklik yoktur.
+
+1.1.6
+- Danışmanlık Tedbiri Uygulama Planı (1.6.5.3, el kitabı formu başı dahil) ve Danışmanlık Tedbiri Çalışmalarını ve Etkilerini Değerlendirme Süreç Raporu Formu (1.6.5.4) doldurulabilir form olarak eklendi. Word/PDF/yazdır, öğrenci listesinden seçim, satır ekleme-çıkarma ve şifreli yedeğe dahil olma desteklenir. Sınıf Rehberlik paketi değişmedi.
