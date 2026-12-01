@@ -32,6 +32,18 @@
 .od-ekle{cursor:pointer;border:0;font:inherit}
 .btn,button{cursor:pointer}
 .od-kart label,.od-kart select,.od-donem input{cursor:pointer}
+
+.od-uyari{margin:10px 0 0;padding:12px 14px;border-radius:12px;background:#fff7ed;border:1px solid #fed7aa;color:#0b1526;line-height:1.5}
+.od-uyari[hidden]{display:none}
+.od-modal{position:fixed;inset:0;z-index:40;background:rgba(11,21,38,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.od-modal[hidden]{display:none}
+.od-modal-kutu{background:#fff;color:#0b1526;border-radius:18px;box-shadow:var(--sh);width:min(640px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line)}
+.od-modal-ust{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.od-modal-ust h2{margin:0;font-size:1.15rem}
+.od-modal-kapat{cursor:pointer;border:0;background:#fff7ed;color:#9a3412;width:40px;height:40px;border-radius:10px;font-size:1.4rem;line-height:1}
+.od-modal-not{margin:0;padding:10px 16px 0;color:#3b4a63;font-size:.95rem}
+.od-kart-cerceve{width:100%;min-height:min(70vh,560px);height:70vh;border:0;background:#fff}
+.od-modal-kapat,.od-modal-kutu button{cursor:pointer}
 </style></head><body>
 <a class="skip" href="#ana">İçeriğe geç</a>
 <header class="top"><div class="w"><a class="logo" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="9" width="22" height="17" rx="5" fill="#0b1a33" stroke="#22d3ee" stroke-width="2"/><circle cx="12" cy="17" r="2.4" fill="#22d3ee"/><circle cx="20" cy="17" r="2.4" fill="#22d3ee"/><path d="M12 22h8M16 9V5" stroke="#22d3ee" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="4" r="2" fill="#60a5fa"/></svg><span>Evrak Asistanı</span></a><nav aria-label="Ana menü"><a href="/ogretmenler/">Öğretmenler</a><details class="navdrop"><summary>Okul idaresi</summary><div class="navmenu"><a href="/mudur-yardimcisi/">Müdür Yardımcısı</a><a href="/eokul/">Okul Pro</a><a href="/mudur-paketi/">Müdür Paketi</a><a href="/evrak/">EBYS</a><a href="/form-toplayici/">Form Toplayıcı</a><a href="/muhasebe/">Muhasebe</a><a href="/veli/">Veli</a></div></details><details class="navdrop"><summary>Kamu kurumları</summary><div class="navmenu"><a href="/evrak/">EBYS</a><a href="/dys/">DYS</a><a href="/belgenet/">Belgenet</a><a href="/form-toplayici/">Form Toplayıcı</a></div></details><a href="/fiyatlar/">Fiyatlar</a><a href="/sss/">SSS</a><a href="/destek/">Destek</a><a href="/iletisim/">İletişim</a></nav></div></header>
@@ -73,26 +85,28 @@
 <label><input type="radio" name="od-y" value="kart" checked> <span class="od-yad">Kredi kartı / banka kartı (3D Secure)</span> <span class="od-logo"><img src="/dosyalar/odeme/visa.svg" alt="Visa" width="48" height="30"><img src="/dosyalar/odeme/mastercard.svg" alt="Mastercard" width="48" height="30"></span></label>
 <label><input type="radio" name="od-y" value="havale"> <span class="od-yad">Havale / EFT (Akbank)</span></label>
 </div>
-<p><small>Kart bilgileriniz bu sitede istenmez ve saklanmaz. Kartla ödeme, bankanın 3D Secure doğrulamalı güvenli ödeme sayfasında alınır.</small></p>
+<p><small>Kart bilgileriniz bu sitede istenmez ve saklanmaz. Kartla ödeme, Akbank’ın 3D Secure doğrulamalı güvenli ödeme sayfasında, bu sayfadan ayrılmadan alınır.</small></p>
+<div class="od-uyari" id="od-kart-bilgi" hidden role="status" aria-live="polite"></div>
 <div class="od-onay">
 <label><input type="checkbox" id="od-onay1"> <span><a href="/yasal/on-bilgilendirme-formu" target="_blank" rel="noopener">Ön Bilgilendirme Formu</a>’nu, <a href="/yasal/mesafeli-satis-sozlesmesi" target="_blank" rel="noopener">Mesafeli Satış Sözleşmesi</a>’ni ve <a href="/iade-iptal/" target="_blank" rel="noopener">İade, İptal ve Garanti Koşulları</a>’nı okudum, kabul ediyorum.</span></label>
 <label><input type="checkbox" id="od-onay2"> <span>Elektronik ortamda ifa edilecek bu yazılım lisansının ifasına (lisans anahtarının gönderilmesi) derhâl başlanmasını kabul ediyorum. Mesafeli Sözleşmeler Yönetmeliği’nin 15/1-ğ maddesi uyarınca, ifanın başlamasıyla cayma hakkımı kaybedeceğimi biliyorum. (<a href="/yasal/iade-ve-cayma" target="_blank" rel="noopener">Cayma hakkı</a>)</span></label>
 </div>
-<button type="button" class="btn p od-btn" id="od-ode" disabled>Kart ile öde</button>
+<button type="button" class="btn p od-btn" id="od-ode" disabled>Kredi kartı ile öde</button>
 <p id="od-ipucu" class="od-bos"><small>Butonun açılması için sepete ürün ekleyin ve iki onay kutusunu işaretleyin.</small></p>
 <div class="note od-durum" id="od-durum" hidden role="status" aria-live="polite"></div>
 </section>
 </div>
 </div>
+<div class="od-modal" id="od-kart-modal" hidden>
+<div class="od-modal-kutu" role="dialog" aria-modal="true" aria-labelledby="od-kart-baslik">
+<div class="od-modal-ust"><h2 id="od-kart-baslik">Kredi kartı ile öde</h2><button type="button" class="od-modal-kapat" id="od-kart-kapat" aria-label="Kapat">×</button></div>
+<p class="od-modal-not">Kart bilgilerinizi yalnızca Akbank’ın güvenli ödeme sayfasına girin. Kart numarası bu siteye gönderilmez ve saklanmaz.</p>
+<iframe class="od-kart-cerceve" id="od-kart-cerceve" name="od-kart-cerceve" title="Akbank güvenli ödeme sayfası"></iframe>
+</div></div>
 <script>
-/* AKBANK SANAL POS ENTEGRASYON NOTU (henüz etkin değil; kart numarası bu sayfada ASLA toplanmaz):
-   - Kart ödemesi, sunucu tarafında (Worker: /api/odeme/baslat) sipariş kaydı + banka imza/hash'i üretilerek başlatılacak;
-     tarayıcı Akbank'ın 3D Secure ortak ödeme sayfasına (3D Pay Hosting / güvenli ödeme sayfası) POST ile gönderilecek.
-   - Bankaya gidecek alanlar Akbank entegrasyon dokümanına göre doldurulacak: işyeri/terminal no, sipariş no, tutar (TL, 2 ondalık),
-     para birimi TRY (949), taksit, dil=tr, okUrl/failUrl = https://otonomevrak.com/odeme/sonuc (başvurudaki kayıtlı URL ile aynı domain),
-     rastgele değer ve gizli anahtarla sunucuda hesaplanan hash. Gizli anahtar yalnızca Worker secret olarak tutulur.
-   - Web_Form md.17: müşteri IP'si sunucuda cf-connecting-ip başlığından alınıp bankaya iletilecek; işyeri (sunucu) IP bilgisi bankaya bildirilecek.
-   - Sonuç dönüşünde hash doğrulanıp lisans üretimi tetiklenecek. Bu yapılana kadar kart butonu yalnızca durum bilgisi gösterir. */
+/* AKBANK 3D_PAY_HOSTING: kart numarası bu sayfada ASLA toplanmaz ve Worker'a POST edilmez.
+   /api/odeme/baslat sunucuda tutarı fiyat listesinden hesaplar, hash üretir; form Akbank payhosting adresine iframe içinde gönderilir.
+   Anahtarlar yoksa “Kart ile ödeme yakında aktif” gösterilir; sahte kart formu veya sahte tahsilat yoktur. */
 (function(){
 var K=[{"g": "Ürünler", "u": [{"id": "ogretmen-yardimcisi", "ad": "Öğretmen Yardımcısı", "alt": "", "y": 500, "t": 1000}, {"id": "rehberlik", "ad": "Rehberlik Yardımcısı", "alt": "Paketlere dahil değildir", "y": 300, "t": 600}, {"id": "sinif-rehberlik", "ad": "Sınıf Rehberlik Yardımcısı", "alt": "Hafif sürüm", "y": 300, "t": 600}, {"id": "form-toplayici", "ad": "Form Toplayıcı (Form Birleştirme) — Bireysel", "alt": "Lansman fiyatı", "y": 500, "t": 1000}, {"id": "mudur-paketi", "ad": "Müdür Paketi", "alt": "Evrak tarama + günlü takip · lansman fiyatı", "y": 1500, "t": 3000}, {"id": "evrak", "ad": "Evrak Asistanı EBYS — Bireysel", "alt": "MEB EBYS · lansman fiyatı", "y": 2000, "t": 4000}, {"id": "evrak-kurum", "ad": "Evrak Asistanı EBYS — Kurum", "alt": "10 kullanıcıya kadar", "y": 10000, "t": 20000}, {"id": "evrak-kurum20", "ad": "Evrak Asistanı EBYS — Kurum 11–20", "alt": "11–20 kullanıcı", "y": 15000, "t": 30000}, {"id": "dys", "ad": "Evrak Asistanı DYS", "alt": "Sağlık Bakanlığı DYS · lansman fiyatı", "y": 2000, "t": 4000}, {"id": "belgenet", "ad": "Evrak Asistanı Belgenet", "alt": "Belgenet / EDYS · lansman fiyatı", "y": 2000, "t": 4000}, {"id": "eokul", "ad": "Okul Pro Devamsızlık Rapor Asistanı", "alt": "Not Girişi dahil", "y": 2000, "t": 4000}, {"id": "not-girisi", "ad": "Not Girişi Asistanı", "alt": "", "y": 500, "t": 1000}, {"id": "mudur-yardimcisi", "ad": "Müdür Yardımcısı", "alt": "Not Girişi dahil", "y": 2500, "t": 5000}]}, {"g": "Paketler", "u": [{"id": "paket-oy-myp", "ad": "Öğretmen Yardımcısı + Müdür Yardımcısı", "alt": "Lansman fiyatı", "y": 2000, "t": 4000}, {"id": "es-dost", "ad": "Eş Dost paketi (2 kişilik Öğretmen Yardımcısı)", "alt": "Lansman fiyatı", "y": 750, "t": 1500}, {"id": "paket-oy-myp-eokul", "ad": "Öğretmen Yardımcısı + Müdür Yardımcısı + Okul Pro", "alt": "Lansman fiyatı", "y": 3200, "t": 6400}]}, {"g": "Okul lisansları", "u": [{"id": "okul-lisansi", "ad": "Okul lisansı (ÖY + MYP) — 50 öğretmenden az", "alt": "Tüm öğretmenler", "y": 6250, "t": 12500}, {"id": "okul-lisansi-50", "ad": "Okul lisansı (ÖY + MYP) — 50 öğretmen ve üzeri", "alt": "Tüm öğretmenler", "y": 8350, "t": 16700}, {"id": "rehberlik-okul", "ad": "Rehberlik Yardımcısı okul lisansı", "alt": "Paketlere dahil değildir", "y": 1000, "t": 2000}]}, {"g": "Form Toplayıcı kurum lisansları", "u": [{"id": "form-toplayici-okul", "ad": "Form Toplayıcı — Okul", "alt": "3 kullanıcı · lansman fiyatı", "y": 1250, "t": 2500}, {"id": "form-toplayici-ilce", "ad": "Form Toplayıcı — MEB İlçe", "alt": "7 kullanıcı · lansman fiyatı", "y": 2500, "t": 5000}, {"id": "form-toplayici-il", "ad": "Form Toplayıcı — MEB İl", "alt": "10 kullanıcı · lansman fiyatı", "y": 3500, "t": 7000}, {"id": "form-toplayici-diger-ilce", "ad": "Form Toplayıcı — Diğer kurum İlçe", "alt": "10 kullanıcı · lansman fiyatı", "y": 3500, "t": 7000}, {"id": "form-toplayici-diger-il", "ad": "Form Toplayıcı — Diğer kurum İl", "alt": "10 kullanıcı · lansman fiyatı", "y": 3500, "t": 7000}]}];
 var M={};K.forEach(function(g){g.u.forEach(function(u){M[u.id]=u})});M['form-toplayici-bireysel']=M['form-toplayici'];
@@ -111,7 +125,7 @@ function ciz(){var tb=$('od-satir');tb.innerHTML='';var top=0;
   tr.querySelector('button').addEventListener('click',function(){sepet.splice(i,1);yaz(sepet);ciz()});tb.appendChild(tr)});
  $('od-toplam').textContent=tl(top);$('od-bos').hidden=sepet.length>0;durumKontrol();}
 function durumKontrol(){var ok=sepet.length>0&&$('od-onay1').checked&&$('od-onay2').checked;$('od-ode').disabled=!ok;$('od-ipucu').hidden=ok;
- $('od-ode').textContent=yontem()==='kart'?'Kart ile öde':'Havale / EFT ile sipariş ver'}
+ $('od-ode').textContent=yontem()==='kart'?'Kredi kartı ile öde':'Havale / EFT ile sipariş ver';kartDurumYaz();}
 function ozet(){var t=0;return sepet.map(function(x){var u=M[x.id],f=x.d==='y'?u.y:u.t;t+=f;return '- '+u.ad+' · '+(x.d==='y'?'Yıllık (1 yıl)':'Tek seferlik')+' · '+tl(f)}).join('\n')+'\nToplam: '+tl(t)}
 function siparisMetni(y){return 'Sipariş talebi (otonomevrak.com/odeme)\n\n'+ozet()+'\n\nÖdeme yöntemi: '+y+'\nAd soyad / unvan: '+$('od-ad').value.trim()+'\nE-posta: '+$('od-ep').value.trim()+'\nTelefon: '+$('od-tel').value.trim()+'\nFatura bilgisi: '+$('od-fat').value.trim()+'\n\nÖn Bilgilendirme Formu, Mesafeli Satış Sözleşmesi ve İade-İptal koşullarını okudum, kabul ediyorum. Lisansın ifasına derhâl başlanmasını onaylıyorum (MSY 15/1-ğ).'}
 function durum(h){var b=$('od-durum');b.innerHTML=h;b.hidden=false;b.scrollIntoView({behavior:'smooth',block:'nearest'})}
@@ -120,14 +134,62 @@ function havaleGoster(){var m=siparisMetni('Havale / EFT');
  durum('<b>Havale / EFT ile ödeme</b><br>Akbank · Hesap adı: <b>Eyüp Şeker</b> · IBAN: <b>TR56 0004 6004 0188 8000 2028 61</b><br>Tutar: <b>'+$('od-toplam').textContent+'</b> · Açıklamaya e-posta adresinizi yazın.<br>Sipariş talebinizi aşağıdaki düğmeyle bize iletin; ödemeniz hesaba geçince lisans anahtarınız e-postanıza gönderilir.<div class="btns" style="margin-top:12px"><a class="btn p" id="od-mail">Sipariş talebini e-postayla gönder</a><a class="btn s" id="od-wa" target="_blank" rel="noopener">WhatsApp ile gönder</a></div>');
  $('od-mail').href='mailto:info@otonomevrak.com?subject='+encodeURIComponent('Sipariş talebi – '+$('od-ad').value.trim())+'&body='+encodeURIComponent(m);
  $('od-wa').href='https://wa.me/905531002636?text='+encodeURIComponent(m);}
+
+var kartAktif=false, kartMesaj='Kart ile ödeme yakında aktif';
+function kartDurumYaz(){
+  var b=$('od-kart-bilgi'); if(!b)return;
+  if(yontem()!=='kart'){b.hidden=true;b.innerHTML='';return;}
+  b.hidden=false;
+  if(kartAktif) b.innerHTML='Kart bilgileriniz bu sitede istenmez. “Kredi kartı ile öde”ye basınca Akbank’ın güvenli ödeme sayfası bu sayfanın içinde açılır.';
+  else b.innerHTML='<b>Kart ile ödeme yakında aktif.</b> Kredi kartı / banka kartı ödemesi, Akbank’ın güvenli ödeme sayfasında (3D Pay Hosting) bu siteden ayrılmadan alınacak; kart bilgisi buraya girilmeyecek. İşyeri bilgileri bankadan gelince bu seçenek açılacak. Şimdilik havale / EFT kullanabilirsiniz.';
+}
+function kartPencereKapat(){
+  var m=$('od-kart-modal'), f=$('od-kart-cerceve');
+  if(m) m.hidden=true;
+  if(f){try{f.src='about:blank'}catch(e){}}
+}
+function kartPencereAc(alanlar, gateway){
+  var m=$('od-kart-modal'), f=$('od-kart-cerceve');
+  if(!m||!f)return;
+  var eski=d.getElementById('od-banka-form'); if(eski)eski.remove();
+  var form=d.createElement('form');
+  form.id='od-banka-form'; form.method='POST'; form.action=gateway; form.target='od-kart-cerceve'; form.style.display='none';
+  var yasak={creditcard:1,expireddate:1,cvv:1,cvv2:1,cvc:1,cardnumber:1,pan:1};
+  Object.keys(alanlar||{}).forEach(function(k){
+    if(yasak[String(k).toLowerCase()]) return;
+    var inp=d.createElement('input'); inp.type='hidden'; inp.name=k; inp.value=String(alanlar[k]==null?'':alanlar[k]); form.appendChild(inp);
+  });
+  d.body.appendChild(form);
+  m.hidden=false; f.src='about:blank';
+  form.submit();
+}
+function kartBaslat(){
+  durum('<b>Ödeme hazırlanıyor…</b> Akbank güvenli ödeme sayfası açılıyor.');
+  fetch('/api/odeme/baslat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({
+    kalemler:sepet.map(function(x){return {id:x.id,d:x.d}}),
+    ad:$('od-ad').value.trim(), email:$('od-ep').value.trim(), tel:$('od-tel').value.trim(), fatura:$('od-fat').value.trim()
+  })}).then(function(r){return r.json().then(function(j){return {ok:r.ok,status:r.status,j:j}})}).then(function(x){
+    var j=x.j||{};
+    if(!j.aktif || x.status===503){kartAktif=false;kartMesaj=j.mesaj||'Kart ile ödeme yakında aktif';kartDurumYaz();durum('<b>Kart ile ödeme yakında aktif.</b> Kart bilgisi bu sitede istenmez. İşyeri bilgileri bankadan gelince Akbank’ın güvenli ödeme sayfası bu adımda açılacak. Şimdilik havale / EFT ile sipariş verebilirsiniz.');return;}
+    if(!x.ok){durum('<b>Ödeme başlatılamadı.</b> '+(j.error||j.mesaj||'Lütfen bilgilerinizi kontrol edip yeniden deneyin.'));return;}
+    kartAktif=true; kartDurumYaz();
+    if(!j.gateway||!j.alanlar){durum('<b>Ödeme başlatılamadı.</b> Banka formu alınamadı.');return;}
+    $('od-durum').hidden=true;
+    kartPencereAc(j.alanlar,j.gateway);
+  }).catch(function(){durum('<b>Bağlantı hatası.</b> Sayfayı yenileyip yeniden deneyin.')});
+}
+fetch('/api/odeme/durum').then(function(r){return r.json()}).then(function(j){
+  kartAktif=!!(j&&j.aktif); if(j&&j.mesaj)kartMesaj=j.mesaj; kartDurumYaz();
+}).catch(function(){kartAktif=false;kartDurumYaz()});
 $('od-urun').addEventListener('change',secimYaz);d.querySelectorAll('input[name=od-d]').forEach(function(r){r.addEventListener('change',secimYaz)});
 d.querySelectorAll('input[name=od-y]').forEach(function(r){r.addEventListener('change',function(){$('od-durum').hidden=true;durumKontrol()})});
 $('od-onay1').addEventListener('change',durumKontrol);$('od-onay2').addEventListener('change',durumKontrol);
 $('od-ekle').addEventListener('click',function(){var id=$('od-urun').value,dn=donem();if(!sepet.some(function(x){return x.id===id&&x.d===dn}))sepet.push({id:id,d:dn});yaz(sepet);ciz();});
 $('od-ode').addEventListener('click',function(){if($('od-ode').disabled||!sepet.length)return;if(!bilgiTamam())return;
- if(yontem()==='kart'){durum('<b>Kartla ödeme henüz etkin değil.</b> Kredi kartı / banka kartı ödemesi, Akbank Sanal POS entegrasyonu tamamlandığında bu adımda bankanın 3D Secure güvenli ödeme sayfasında alınacak; kart bilgileriniz bu siteye girilmeyecek. Şimdilik siparişinizi havale / EFT ile tamamlayabilirsiniz.<div class="btns" style="margin-top:12px"><button type="button" class="btn p" id="od-havaleye">Havale / EFT ile devam et</button></div>');
-  $('od-havaleye').addEventListener('click',function(){d.querySelector('input[name=od-y][value=havale]').checked=true;durumKontrol();havaleGoster()});}
+ if(yontem()==='kart'){if(!kartAktif){durum('<b>Kart ile ödeme yakında aktif.</b> Kredi kartı / banka kartı ödemesi, Akbank’ın güvenli ödeme sayfasında bu siteden ayrılmadan alınacak; kart bilgisi buraya girilmeyecek. İşyeri bilgileri bankadan gelince bu seçenek açılacak. Şimdilik havale / EFT ile sipariş verebilirsiniz.');return;}kartBaslat();}
  else havaleGoster();});
+if($('od-kart-kapat'))$('od-kart-kapat').addEventListener('click',kartPencereKapat);
+if($('od-kart-modal'))$('od-kart-modal').addEventListener('click',function(e){if(e.target===$('od-kart-modal'))kartPencereKapat()});
 var q=new URLSearchParams(location.search),p=q.get('p'),dq=q.get('d');if(p&&M[p]){$('od-urun').value=M[p].id;if(dq==='t')d.querySelector('input[name=od-d][value=t]').checked=true;
  if(!sepet.some(function(x){return x.id===M[p].id&&x.d===donem()})){sepet.push({id:M[p].id,d:donem()});yaz(sepet)}}
 secimYaz();ciz();
