@@ -47,7 +47,7 @@ test('anahtarsız baslat 503 ve sahte form dönmez', async ()=>{
   assert.equal(res.status,503);
   const j=await res.json();
   assert.equal(j.aktif,false);
-  assert.equal(j.mesaj,'Kart ile ödeme yakında aktif');
+  assert.equal(j.mesaj,'Kartla ödeme, bu sayfadaki Akbank güvenli ödeme formuyla yapılır. Test bilgileri bekleniyor.');
   assert.equal(j.gateway,undefined);
   assert.equal(j.alanlar,undefined);
 });

@@ -267,7 +267,7 @@ export async function odemeApi(req, env, u, ip) {
       aktif: a.aktif,
       mesaj: a.aktif
         ? 'Kart ile ödeme, Akbank’ın güvenli ödeme sayfasında alınır. Kart bilgisi bu siteye girilmez.'
-        : 'Kart ile ödeme yakında aktif',
+        : 'Kartla ödeme, bu sayfadaki Akbank güvenli ödeme formuyla yapılır. Test bilgileri bekleniyor.',
       model: '3D_PAY_HOSTING'
     });
   }
@@ -279,7 +279,7 @@ export async function odemeApi(req, env, u, ip) {
 async function baslat(req, env, ip) {
   if (req.method !== 'POST') return j({error: 'method'}, 405);
   const a = posAyar(env);
-  if (!a.aktif) return j({aktif: false, mesaj: 'Kart ile ödeme yakında aktif'}, 503);
+  if (!a.aktif) return j({aktif: false, mesaj: 'Kartla ödeme, bu sayfadaki Akbank güvenli ödeme formuyla yapılır. Test bilgileri bekleniyor.'}, 503);
   let B;
   try { B = await req.json(); } catch (e) { return j({error: 'Geçersiz istek.'}, 400); }
   if (kartAlaniVar(B)) return j({error: 'Kart bilgisi bu sunucuya gönderilemez. Kart yalnızca Akbank’ın sayfasında girilir.'}, 400);
