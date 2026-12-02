@@ -251,7 +251,7 @@
     kutu.appendChild(p);
     if (!proMu()) {
       var u = document.createElement('p');
-      u.textContent = 'Ücretsiz sürüm açıktır: her evrak türünden eğitim yılında 2 çıktı. Lisanslı hesapta sınır yoktur. 48 saatlik deneme bağlantıları ayrıca durur.';
+      u.textContent = 'Ücretsiz sürüm açıktır: her evrak türünden eğitim yılında 2 çıktı. Lisanslı hesapta sınır yoktur.';
       kutu.appendChild(u);
     }
     var unite = null;
@@ -457,4 +457,40 @@
     kilit();
     setTimeout(kilit, 0);
     document.addEventListener('DOMContentLoaded', kilit);
+  })();
+
+  /* 1.12.x: Lisans / Hakkında panelinde ürün karekodu. Lisans ve giriş akışına dokunmaz. */
+  (function () {
+    var URL_URUN = 'https://otonomevrak.com/ogretmen-yardimcisi/';
+    function yerlestir() {
+      var about = document.getElementById('eyAbout');
+      if (!about) return;
+      var host = about.parentNode;
+      if (!host || host.querySelector('.ea-urun-qr')) return;
+      var a = document.createElement('a');
+      a.className = 'ea-urun-qr';
+      a.href = URL_URUN;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.style.cssText = 'display:flex;gap:12px;align-items:center;margin-top:16px;cursor:pointer;text-decoration:none;color:inherit;max-width:420px';
+      a.title = 'Telefonla okut, satın al / incele';
+      var img = document.createElement('img');
+      img.src = 'urun-qr.png';
+      img.alt = 'Ürün sayfası karekodu';
+      img.width = 96;
+      img.height = 96;
+      img.style.cursor = 'pointer';
+      var s = document.createElement('span');
+      s.textContent = 'Telefonla okut, satın al / incele';
+      a.appendChild(img);
+      a.appendChild(s);
+      if (about.nextSibling) host.insertBefore(a, about.nextSibling);
+      else host.appendChild(a);
+    }
+    var kok = document.getElementById('work') || document.body;
+    if (kok && typeof MutationObserver !== 'undefined') {
+      new MutationObserver(yerlestir).observe(kok, { childList: true, subtree: true });
+    }
+    document.addEventListener('DOMContentLoaded', yerlestir);
+    yerlestir();
   })();

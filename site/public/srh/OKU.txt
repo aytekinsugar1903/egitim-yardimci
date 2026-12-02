@@ -1,4 +1,4 @@
-Sınıf Rehberlik Yardımcısı 1.1.5 (hafif sürüm: sınıf / şube rehber öğretmeni)
+Sınıf Rehberlik Yardımcısı 1.1.6 (hafif sürüm: sınıf / şube rehber öğretmeni)
 Evrak Asistanı · Eyüp ŞEKER
 
 Sınıf / şube rehber öğretmenleri için:
@@ -38,3 +38,5 @@ Not: Öğretmen Yardımcısı ile aynı bilgisayarda aynı tarayıcıda açılı
 
 1.1.5
 - Gizlilik metninde veri sorumlusu iletişim adresi info@otonomevrak.com olarak güncellendi. Başka değişiklik yoktur.
+
+1.1.6 - Her sekmenin üstüne kapalı «Nasıl çalışır?» yardım kutusu eklendi. Lisans, veri ve mevcut işlevler aynıdır.

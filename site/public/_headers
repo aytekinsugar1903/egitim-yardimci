@@ -6,3 +6,9 @@
   Cache-Control: no-cache
 /srh/sw.js
   Cache-Control: no-cache
+
+/oy/sw.js
+  Cache-Control: no-cache
+
+/myp/sw.js
+  Cache-Control: no-cache

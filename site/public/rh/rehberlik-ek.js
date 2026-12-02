@@ -9,7 +9,7 @@
 (function (root) {
 'use strict';
 if (typeof document === 'undefined' || typeof OY === 'undefined') return;
-var SURUM = '1.1.6';
+var SURUM = '1.1.7';
 var KAT = 'Rehberlik';
 var KAT_OGR = 'Sınıf Listeleri ve Kayıtlar';
 function PK() { return root.OY_PAKET || {}; }
@@ -472,7 +472,7 @@ function yedekEkrani() {
 }
 
 
-/* ---------------- Danışmanlık tedbiri formları (1.1.6, yalnız tam) ---------------- */
+/* ---------------- Danışmanlık tedbiri formları (1.1.7, yalnız tam) ---------------- */
 var DT_KAYNAK_PLAN = 'Danışmanlık Tedbiri Uygulamaları El Kitabı, 1.6.5.3 Koruyucu ve Destekleyici Tedbir Kararları Uygulama Planı / Danışmanlık Tedbiri Uygulama Planı';
 var DT_KAYNAK_SUREC = 'Danışmanlık Tedbiri Uygulamaları El Kitabı, 1.6.5.4 Danışmanlık Tedbiri Çalışmalarını ve Etkilerini Değerlendirme Süreç Raporu Formu';
 var DT_KONU = [['adli', 'Adli Süreçteki Çocuk'], ['magdur', 'Mağdur Çocuk'], ['korunma', 'Korunma İhtiyacı Olan Çocuk']];
