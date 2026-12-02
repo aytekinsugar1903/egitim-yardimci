@@ -2,7 +2,7 @@
    tur: "tam" = rehber öğretmen, "sinif" = sınıf rehber öğretmeni. Yayıncı: Eyüp ŞEKER. */
 window.OY_PAKET = {
   "ad": "Rehberlik Yardımcısı",
-  "surum": "1.1.7",
+  "surum": "1.1.8",
   "tur": "tam",
   "katlar": [
     "Rehberlik",

@@ -1,4 +1,4 @@
-Rehberlik Yardımcısı 1.1.7 (tam sürüm: rehber öğretmen / psikolojik danışman)
+Rehberlik Yardımcısı 1.1.8 (tam sürüm: rehber öğretmen / psikolojik danışman)
 Evrak Asistanı · Eyüp ŞEKER
 
 Sınıf rehber öğretmenleri ve rehber öğretmenler (psikolojik danışmanlar) için:
@@ -47,3 +47,5 @@ Not: Öğretmen Yardımcısı ile aynı bilgisayarda aynı tarayıcıda açılı
 - Danışmanlık Tedbiri Uygulama Planı (1.6.5.3, el kitabı formu başı dahil) ve Danışmanlık Tedbiri Çalışmalarını ve Etkilerini Değerlendirme Süreç Raporu Formu (1.6.5.4) doldurulabilir form olarak eklendi. Word/PDF/yazdır, öğrenci listesinden seçim, satır ekleme-çıkarma ve şifreli yedeğe dahil olma desteklenir. Sınıf Rehberlik paketi değişmedi.
 
 1.1.7 - Her sekmenin üstüne kapalı «Nasıl çalışır?» yardım kutusu eklendi. Lisans, veri ve mevcut işlevler aynıdır.
+
+1.1.8 - Cam sol menü eklendi: bölüm ve şablon listesi, arama, Profilim / Hesap / Gizlilik / Yedek ve Genel arama kısayolları tek bir yan menüde toplandı (telefonda açılır çekmece). Lisans, veri ve mevcut işlevler aynıdır.

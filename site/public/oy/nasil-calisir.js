@@ -1,5 +1,5 @@
 /* Evrak Asistanı · «Nasıl çalışır?» yardım kutusu
-   ÖY 1.12.5 / MYP 1.12.7 / RH 1.1.7 / SRH 1.1.6
+   ÖY 1.12.6 / MYP 1.12.8 / RH 1.1.8 / SRH 1.1.7
    Mevcut fonksiyonlara, lisans ve depolamaya dokunmaz. Yayıncı: Eyüp ŞEKER. */
 (function () {
   'use strict';

@@ -90,7 +90,7 @@ input,select,textarea{font:inherit;padding:10px 12px;border:1px solid #f0d2c0;bo
 .hidden{display:none}
 @media(max-width:800px){main{grid-template-columns:1fr}aside{max-height:none;border-right:0;border-bottom:2px solid #000}#work{max-height:none}}
 @page{size:A4;margin:14mm}@media print{header,aside,.noprint,.bar,.form,.msg,h2{display:none!important}main{display:block}#work{max-height:none;padding:0;overflow:visible}.tw{overflow:visible;border:0;margin:0}table.t thead th,table.t th:first-child,table.t td:first-child{position:static!important}#doc{border:0;padding:0;max-width:none}}
-</style></head><body>
+</style><link rel="stylesheet" href="sidebar.css"></head><body>
 <header><h1>Müdür Yardımcısı Paneli <small style="font-size:14px">v<span id="ver"></span></small></h1><button id="bYedek">Yedekle</button><button id="bGeri">Geri yükle</button><input type="file" id="fGeri" accept=".json" class="hidden"><button id="bHesap"><span id="eyStat">☁ Hesap</span></button><button id="bGiz">Gizlilik</button></header>
 <main><aside id="nav"></aside><section id="work"></section></main>
 <template id="privacy"><h2>Gizlilik Politikası – Müdür Yardımcısı Paneli</h2><p>Son güncelleme: 20.10.2026 · Sürüm 2.2</p><p><b>Geliştirici ve veri sorumlusu:</b> Eyüp ŞEKER</p>
@@ -1612,7 +1612,7 @@ $('#bYedek').onclick=function(){OZ.dosyalar().then(function(d){var b=new Blob([J
 var fg=$('#fGeri'),_g=fg.onchange;fg.onchange=function(){var f=this.files[0];if(f)f.text().then(function(t){try{var j=JSON.parse(t);if(j&&j.dosyalar)OZ.dosyaYukle(j.dosyalar);}catch(e){}});return _g.call(this);};})();
 
 /* ===== v1.10.4: Proje Görevlendirme (projeler, öğretmen görevleri, durum, sene sonu özeti) ===== */
-MD.VER='1.12.7';
+MD.VER='1.12.8';
 (function(){
 var PGD=['Sosyal Sorumluluk ve Toplum Hizmeti Projeleri','Sosyal ve Kültürel Okul Etkinlikleri','Bilimsel ve Teknik Projeler (TEKNOFEST / TÜBİTAK)','Mesleki Gelişim ve Sektör İş Birlikleri','Okul Tanıtım ve Kurumsal İletişim'];
 var PGS=['Planlandı','Devam Ediyor','Tamamlandı'];
@@ -2649,4 +2649,4 @@ load();$('#ver').textContent=MD.VER;benSel();ogrDL();teachDL();go('dash');
 <script src="arayuz.js"></script>
 <script src="olcme-kutuphanesi.js"></script>
 <script src="nasil-calisir.js"></script>
-</body></html>
+<script src="sidebar-app.js"></script></body></html>
