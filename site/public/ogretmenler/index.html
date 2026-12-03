@@ -21,7 +21,101 @@
 @media (max-width:480px){.og-gorsel{flex-direction:column}.og-gorsel img{height:180px}}
 </style>
 <link rel="stylesheet" href="/sidebar.css">
-</head><body>
+
+<!--seo-jsonld-->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://otonomevrak.com/#organization",
+      "name": "Otonom Evrak",
+      "alternateName": "Evrak Asistanı",
+      "url": "https://otonomevrak.com/",
+      "logo": "https://otonomevrak.com/oy/icon-512.png"
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://otonomevrak.com/ogretmenler/#sayfa",
+      "name": "Öğretmenler için",
+      "description": "Yıllık plan, günlük plan, yazılı, ölçek ve formlar, BEP, karne görüşü, zümre ve ŞÖK tutanakları, e-Okul not girişi: öğretmenin evrak işi tek uygulamada.",
+      "url": "https://otonomevrak.com/ogretmenler/",
+      "isPartOf": {
+        "@id": "https://otonomevrak.com/#website"
+      },
+      "inLanguage": "tr-TR"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://otonomevrak.com/ogretmenler/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Ana sayfa",
+          "item": "https://otonomevrak.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Öğretmenler için",
+          "item": "https://otonomevrak.com/ogretmenler/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://otonomevrak.com/ogretmenler/#sss",
+      "url": "https://otonomevrak.com/ogretmenler/",
+      "inLanguage": "tr-TR",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Branşım listede yok, kullanabilir miyim?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Evet. Profilde branşınızı listeden seçebilir ya da kendiniz yazabilirsiniz. Tutanak, veli, BEP ve sınav evrakları her branşta aynı şekilde çalışır."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Okulumuzun kendi formu farklı, ne olacak?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Birçok belgede \"Kendi örneğimden uyarla\" var: okulunuzun PDF, Word ya da Excel örneğini yükleyin; başlık, alanlar ve tablo sütunları ona göre ayarlanır. Dosya yalnızca sizin cihazınızda okunur."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Bilgilerim nereye gidiyor?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Profil ve öğrenci bilgileri yalnızca sizin cihazınızda saklanır; satıcı göremez."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Telefonda çalışır mı?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Evet. otonomevrak.com/oy adresini açıp ana ekrana ekleyebilirsiniz. Bilgisayar için Windows kurulumu da var."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Dosya sitelerinden farkı ne?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Hazır Word dosyası indirip tek tek düzeltmezsiniz. Okul, ad, ders ve sınıf belgeye kendiliğinden yazılır; e-Okul not girişi gibi işleri de uygulama yapar."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<!--/seo-jsonld--></head><body>
 <a class="skip" href="#ana">İçeriğe geç</a>
 <header class="top"><div class="w"><div class="brand"><a class="geri" href="/"><span aria-hidden="true">←</span><span class="geri-yazi">Ana sayfa</span></a><a class="logo" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="9" width="22" height="17" rx="5" fill="#0b1a33" stroke="#22d3ee" stroke-width="2"/><circle cx="12" cy="17" r="2.4" fill="#22d3ee"/><circle cx="20" cy="17" r="2.4" fill="#22d3ee"/><path d="M12 22h8M16 9V5" stroke="#22d3ee" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="4" r="2" fill="#60a5fa"/></svg><span>Evrak Asistanı</span></a></div><nav aria-label="Ana menü"><a href="/ogretmenler/" aria-current="page">Öğretmenler</a><details class="navdrop"><summary>Okul idaresi</summary><div class="navmenu"><a href="/mudur-yardimcisi/">Müdür Yardımcısı</a><a href="/eokul/">Okul Pro</a><a href="/mudur-paketi/">Müdür Paketi</a><a href="/evrak/">EBYS</a><a href="/form-toplayici/">Form Toplayıcı</a><a href="/muhasebe/">Muhasebe</a><a href="/veli/">Veli</a></div></details><details class="navdrop"><summary>Kamu kurumları</summary><div class="navmenu"><a href="/evrak/">EBYS</a><a href="/dys/">DYS</a><a href="/belgenet/">Belgenet</a><a href="/form-toplayici/">Form Toplayıcı</a></div></details><a href="/fiyatlar/">Fiyatlar</a><a href="/sss/">SSS</a><a href="/destek/">Destek</a><a href="/iletisim/">İletişim</a></nav></div></header>
 <main id="ana"><div class="w page">
