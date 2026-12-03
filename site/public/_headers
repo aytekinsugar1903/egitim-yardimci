@@ -12,3 +12,6 @@
 
 /myp/sw.js
   Cache-Control: no-cache
+
+/odeme/*
+  Cache-Control: no-transform
