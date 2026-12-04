@@ -10,6 +10,26 @@
   #tanitim-video .tanitim-yatay{display:none}
   #tanitim-video .tanitim-dikey{display:block}
 }
+#nasil-kurulur{scroll-margin-top:84px}
+.kurulum-pdf{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:16px 0 8px}
+.kurulum-pdf .btn{cursor:pointer}
+.kurulum-resimli{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:16px}
+.kurulum-resimli>li{background:#fffaf3;border:1px solid rgba(194,65,12,.2);border-radius:16px;padding:16px;display:grid;grid-template-columns:40px 1fr;gap:8px 12px}
+.kurulum-resimli .n{width:36px;height:36px;border-radius:50%;background:#1c1915;color:#fff8e7;font:800 16px/36px system-ui,sans-serif;text-align:center}
+.kurulum-resimli .n.genis{width:auto;min-width:36px;padding:0 8px;border-radius:18px;letter-spacing:-.03em}
+.kurulum-resimli h3{margin:4px 0 4px;font-size:1.15rem;color:#1c1915}
+.kurulum-resimli .aciklama{margin:0;color:#3b4a63;grid-column:2}
+.kurulum-resimli figure{grid-column:1/-1;margin:8px 0 0}
+.kurulum-resimli img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid rgba(194,65,12,.18);cursor:pointer;background:#fff}
+.kurulum-resimli figcaption{margin-top:6px;font-size:14px;color:#3b4a63}
+.kurulum-kutu{grid-column:1/-1;background:#fff8e7;border:1.5px dashed #c9a227;border-radius:12px;padding:12px 16px;margin:4px 0 0}
+.kurulum-kutu ol{margin:0;padding-left:20px}
+.kurulum-kutu li{margin:0 0 6px}
+.kurulum-resimli .k{font-family:ui-monospace,Consolas,monospace;font-size:.92em;background:#fff;border:1px solid rgba(194,65,12,.2);border-radius:4px;padding:0 5px}
+@media(max-width:700px){
+  .kurulum-resimli>li{grid-template-columns:32px 1fr;padding:12px}
+  .kurulum-resimli .n{width:32px;height:32px;font-size:15px;line-height:32px}
+}
 </style><link rel="stylesheet" href="/sidebar.css">
 
 <!--seo-jsonld-->
@@ -302,6 +322,51 @@ Tanıtım videosu tarayıcınızda oynatılamıyor. <a href="/dosyalar/idare-tan
 <li>Chrome’da chrome://extensions (Edge: edge://extensions) sayfasında Geliştirici modunu açın, “Paketlenmemiş öğe yükle” ile “evrak-asistani” klasörünü seçin. Ayrıntı paketteki Kurulum.txt dosyasındadır.</li>
 <li>İlk açılışta Kurum Ayarları penceresinde kurum adı, kurum kodu ve ili yazıp lisans sözleşmesini onaylayın. Lisans anahtarınız varsa aynı pencereye yazın.</li>
 <li>ebys.meb.gov.tr adresine kendi hesabınızla girin; eklenti sayfanın kenarında açılır.</li>
+</ol>
+<p class="kurulum-pdf"><a class="btn s" href="/indir/Evrak-Asistani-EBYS-Kurulum-Kilavuzu.pdf" download style="cursor:pointer">Resimli kurulum kılavuzu (PDF)</a></p>
+<ol class="kurulum-resimli">
+<li>
+  <span class="n" aria-hidden="true">1</span>
+  <h3>Siteden indirin</h3>
+  <p class="aciklama"><b>otonomevrak.com/evrak</b> sayfasında <b>Evrak Asistanı EBYS — indir</b> düğmesine tıklayın. Dosya adı: evrak-asistani-ebys-v3.7.2.zip.</p>
+  <figure><img src="/evrak/kurulum-1.jpg" alt="Evrak Asistanı EBYS sayfasındaki indir düğmesi" width="1400" height="357" loading="lazy"><figcaption>Ürün sayfasındaki indir düğmesi</figcaption></figure>
+</li>
+<li>
+  <span class="n" aria-hidden="true">2</span>
+  <h3>Zip dosyasını kalıcı bir klasöre çıkarın</h3>
+  <p class="aciklama">Klasörü silmeyin; eklenti buradan çalışır.</p>
+  <div class="kurulum-kutu">
+    <ol>
+      <li>İndirdiğiniz <b>evrak-asistani-ebys-v3.7.2.zip</b> dosyasına sağ tıklayıp <b>Tümünü ayıkla</b> (veya <b>Çıkar</b>) deyin.</li>
+      <li>Klasörü <b>Belgeler</b> gibi kalıcı bir yere koyun (örnek: Belgeler\evrak-asistani).</li>
+      <li><b>Bu klasörü silmeyin.</b> Çöp kutusuna atarsanız eklenti durur.</li>
+    </ol>
+  </div>
+</li>
+<li>
+  <span class="n genis" aria-hidden="true">3–5</span>
+  <h3>Uzantılar sayfasında yükleyin</h3>
+  <p class="aciklama">Chrome adres çubuğuna <span class="k">chrome://extensions</span> yazıp Enter’a basın (Edge: <span class="k">edge://extensions</span>). Sağ üstteki <b>Geliştirici modu</b>nu açın, <b>Paketlenmemiş öğe yükle</b> ile çıkardığınız <b>evrak-asistani</b> klasörünü seçin. Listede <b>Evrak Asistanı 3.7.2</b> görünür.</p>
+  <figure><img src="/evrak/kurulum-3.jpg" alt="Chrome Uzantılar sayfası: Geliştirici modu açık ve Evrak Asistanı 3.7.2 yüklü" width="1400" height="486" loading="lazy"><figcaption>Geliştirici modu, Paketlenmemiş öğe yükle ve yüklü eklenti</figcaption></figure>
+</li>
+<li>
+  <span class="n" aria-hidden="true">6</span>
+  <h3>Araç çubuğuna sabitleyin <span class="mut">(isteğe bağlı)</span></h3>
+  <p class="aciklama">Uzantılar sayfasında <b>Yeni uzantıları araç çubuğuna sabitle</b> anahtarını açık bırakın. Ya da adres çubuğunun sağındaki yapboz simgesine tıklayıp Evrak Asistanı’nın yanındaki raptiyeye basın.</p>
+  <figure><img src="/evrak/kurulum-6.jpg" alt="Chrome Uzantılar sayfasında Yeni uzantıları araç çubuğuna sabitle anahtarı" width="571" height="68" loading="lazy"><figcaption>Yeni uzantıları araç çubuğuna sabitle</figcaption></figure>
+</li>
+<li>
+  <span class="n" aria-hidden="true">7</span>
+  <h3>Kurum Ayarları’nı doldurun</h3>
+  <p class="aciklama">İlk açılışta bu pencere çıkar. <b>Kurum adı</b>, <b>kurum kodu</b> ve <b>il</b> alanlarını yazıp lisans sözleşmesini onaylayın. Lisans anahtarınız varsa aynı pencereden girin.</p>
+  <figure><img src="/evrak/kurulum-7.jpg" alt="Boş Kurum Ayarları penceresi: kurum adı, kurum kodu, il ve lisans anahtarı alanları" width="1600" height="457" loading="lazy"><figcaption>Kurum Ayarları (alanlar boş; kendi kurum bilgilerinizi yazın)</figcaption></figure>
+</li>
+<li>
+  <span class="n" aria-hidden="true">8</span>
+  <h3>EBYS’ye kendi hesabınızla girin</h3>
+  <p class="aciklama"><b>ebys.meb.gov.tr</b> adresine kendi kullanıcı adınız ve şifrenizle girin. Evrak Asistanı paneli sayfanın kenarında açılır.</p>
+  <figure><img src="/evrak/kurulum-8.jpg" alt="Evrak Asistanı kenar paneli: Gelen, Havale ve Günlü Takip" width="960" height="540" loading="lazy"><figcaption>EBYS sayfasının kenarında açılan panel</figcaption></figure>
+</li>
 </ol>
 </section>
 <section class="yorumlar-sec" id="yorumlar" data-urun="evrak" aria-labelledby="yorumlar-baslik">
