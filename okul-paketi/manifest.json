@@ -1,6 +1,6 @@
 {
-  "surum": "1.0.21",
-  "paket": "okul-paketi-guncelleme-1.0.21.zip",
-  "sha256": "8ecd7cc4f5e9d37cdd34d81300d7b1da63e6cae6e0ae05ff9351dcb3720d3d07",
-  "not": "Öğretmen Yardımcısı 1.12.3 ve Müdür Yardımcısı 1.12.5: Sınıf İçi Ölçme ve Değerlendirme Kütüphanesi (ODSGM'nin 36 resmi kılavuzu hazır yüklü), branş listesi düzeltmesi. Not Girişi Asistanı 1.9.22. Kurulum exe 1.0.21. Rehberlik Yardımcısı bu pakete dahil değildir."
+  "surum": "1.0.35",
+  "paket": "okul-paketi-guncelleme-1.0.35.zip",
+  "sha256": "06b676c4a2cc3f602aa172861598e355fea66281a3b29bc5cd5f2259538e4565",
+  "not": "Öğretmen Yardımcısı 1.12.10 ve Müdür Yardımcısı 1.12.11: MYP ŞÖK gündemi güncel 13 maddelik TYMM listesiyle eşitlendi, MYP Sınav planlayıcı çakışma uyarısı ve dolu evrak çıktıları, Nöbet Programı 0.4.2 (çok haftalı tebliğ ve Excel çizelgesi), Ders Programı 0.2.2 (Mekân başlığı), Ek Ders Puantajı (2. atölye öğretmeni ve güncel nöbet günü), Sorumluluk Sınavı geçme puanı düzeltmesi, yerel PDF/OCR. Not Girişi Asistanı 1.9.22. Rehberlik Yardımcısı bu pakete dahil değildir."
 }
