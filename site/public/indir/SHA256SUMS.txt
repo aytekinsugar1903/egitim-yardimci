@@ -27,3 +27,4 @@ ee098d4ed7986fe36680cbb3279208a1ce29ad5cb2dd0e6a46bc82a7055b5161  EvrakAsistani-
 bc25df27426c0e8aab0395669f7a6f541680cd40efd74b71c038ccef11c1706d  rehberlik-yardimcisi-v1.1.8.zip
 b7bd763142d1136be663f3e44c052a402e7c843764ee9aae0684611bdfe187fb  sinif-rehberlik-yardimcisi-v1.1.7.zip
 d1b2a9585db6c0a30469a528313524238e1aa6a3fc17b44b9fb6dbaf5826cda7  Evrak-Asistani-EBYS-Kurulum-Kilavuzu.pdf
+7ab910cfc695b138a0f67da6f8cb3b681e14557aa8345b773a930a46e7aae684  okulpro-asistani-v2_12_0.zip
