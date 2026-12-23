@@ -1,0 +1,172 @@
+/* Sabit Bilgiler paneli — sade Bilsa düzeni (üst sekmeler, kısa alt sekme sırası, birkaç büyük simge). Taslak 18.12.2026 */
+body.po-acik .cam-menu, body.po-acik .cam-fab, body.po-acik .cam-ortu, body.po-acik .cam-masa-toggle { display: none !important; }
+body.po-acik main { margin-left: 0 !important; padding-left: 0 !important; }
+body.po-acik .cam-ust { margin-left: 0 !important; }
+#poPanel { background: #fbf6ee; border-bottom: 1px solid #e3d6c3; font-family: inherit; color: #2b2420; }
+#poPanel * { box-sizing: border-box; }
+#poPanel button, #poPanel select, #poPanel label.po-file, #poPanel input[type=checkbox], #poPanel input[type=radio], #poPanel a { cursor: pointer; }
+.po-tabs { display: flex; flex-wrap: wrap; gap: 2px; background: #4a4f57; padding: 4px 8px 0; }
+.po-tabs button { background: #5d636c; color: #fff; border: 0; border-radius: 6px 6px 0 0; padding: 9px 14px; font-size: 14px; font-weight: 600; }
+.po-tabs button.on { background: #fbf6ee; color: #2b2420; }
+.po-tabs button:hover { filter: brightness(1.08); }
+.po-sub { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 10px; background: #f1e7d8; border-bottom: 1px solid #e3d6c3; min-height: 38px; }
+.po-sub button { background: #fff; color: #2b2420; border: 1px solid #d8c7b0; border-radius: 6px; padding: 6px 12px; font-size: 13.5px; }
+.po-sub button.on { background: #c8551f; color: #fff; border-color: #c8551f; }
+.po-tiles { display: flex; flex-wrap: wrap; gap: 14px; margin: 10px 0 16px; }
+.po-tile { width: 150px; min-height: 118px; background: #fff; border: 1px solid #e3d6c3; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 10px 6px; font-size: 14px; font-weight: 600; color: #2b2420; text-align: center; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+.po-tile:hover { border-color: #c8551f; }
+.po-tile .ic { font-size: 40px; line-height: 1; }
+.po-tile small { font-weight: 400; color: #6b5e52; }
+.po-card { background: #fff; border: 1px solid #e3d6c3; border-radius: 10px; padding: 12px 14px; margin: 0 0 14px; }
+.po-card h3 { margin: 0 0 8px; font-size: 16px; }
+.po-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px 14px; }
+.po-grid label, .po-row label { display: flex; flex-direction: column; font-size: 13px; font-weight: 600; gap: 3px; }
+.po-grid input, .po-grid select, .po-row input, .po-row select, .po-card select, .po-card input[type=text], .po-card input[type=time], .po-card input[type=email] { font-size: 14px; padding: 6px 8px; border: 1px solid #cdbda8; border-radius: 6px; background: #fff; color: #2b2420; min-height: 34px; }
+.po-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+.po-btn { background: #c8551f; color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; font-size: 14px; font-weight: 600; }
+.po-btn.sec { background: #fff; color: #2b2420; border: 1px solid #cdbda8; }
+.po-btn.mini { padding: 3px 9px; font-size: 15px; min-width: 32px; }
+.po-btn.red { background: #b3261e; }
+.po-tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; background: #fff; }
+.po-tbl th, .po-tbl td { border: 1px solid #e3d6c3; padding: 4px 6px; text-align: left; vertical-align: middle; }
+.po-tbl th { background: #f1e7d8; }
+.po-tbl input, .po-tbl select { width: 100%; min-width: 70px; font-size: 13.5px; padding: 4px 6px; border: 1px solid #cdbda8; border-radius: 5px; }
+.po-tbl td.c { text-align: center; }
+.po-note { font-size: 13px; color: #5b4f45; margin: 4px 0 8px; }
+.po-msg { padding: 8px 10px; border-radius: 8px; margin: 8px 0; font-size: 14px; background: #e7f4e4; border: 1px solid #b6d8ae; }
+.po-msg.err { background: #fdecea; border-color: #f1b5ae; }
+.po-msg.warn { background: #fff6dc; border-color: #e8d28a; }
+.po-badge { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 12px; font-weight: 600; }
+.po-badge.ok { background: #dff0d8; color: #245c1a; }
+.po-badge.eksik { background: #f8d7da; color: #842029; }
+.po-badge.kontrol { background: #fff3cd; color: #664d03; }
+.po-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.po-chip { display: inline-flex; align-items: center; gap: 3px; background: #f1e7d8; border-radius: 12px; padding: 2px 8px; font-size: 12.5px; }
+.po-days { display: flex; flex-wrap: wrap; gap: 8px; }
+.po-day { border: 1px solid #cdbda8; border-radius: 10px; padding: 10px 14px; background: #fff; min-width: 120px; text-align: center; font-weight: 600; }
+.po-day.kapali { background: #ece7e1; color: #7a6f66; text-decoration: line-through; }
+.po-kapali { background: #ece7e1 !important; color: #7a6f66; }
+.po-tw { overflow-x: auto; }
+#poStatus { background: #2f6fb0; color: #fff; padding: 5px 12px; font-size: 13px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+/* Durum çubuğu ekranın altında sabit: bildirimler burada görünür, içerik ve düğmelerin üstünü kapatmaz */
+body.po-acik #poStatus { position: fixed; left: 0; right: 0; bottom: 0; z-index: 99990; box-shadow: 0 -2px 8px rgba(0,0,0,.15); }
+body.po-acik { padding-bottom: 44px !important; }
+@media (max-width: 800px) { .po-tile { width: calc(50% - 8px); } .po-tabs button { padding: 8px 10px; font-size: 13px; } }
+/* ek: başlık şeridi, numaralı kutular, ipucu, geri al */
+.po-ust { display: flex; align-items: center; gap: 12px; padding: 8px 14px; background: #fffaf3; border-bottom: 1px solid #e3d6c3; }
+.po-ust .po-logo { width: 40px; height: 40px; border-radius: 10px; background: #c8551f; color: #fff; display: grid; place-items: center; font-size: 22px; }
+.po-ust h1 { font-size: 19px; margin: 0; font-weight: 700; }
+.po-ust .po-okulad { font-size: 14px; color: #6b5e52; }
+.po-ust .po-sag { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.po-icerik { padding: 12px 16px 20px; max-width: 1280px; margin: 0 auto; }
+.po-icerik h2 { font-size: 20px; margin: 4px 0 6px; }
+.po-tile { position: relative; }
+.po-tile .no { position: absolute; top: 6px; left: 8px; width: 24px; height: 24px; border-radius: 50%; background: #c8551f; color: #fff; font-size: 13px; display: grid; place-items: center; font-weight: 700; }
+.po-tile.pasif { opacity: .55; }
+.po-sub button .no { display: inline-grid; place-items: center; width: 19px; height: 19px; border-radius: 50%; background: #f1e7d8; color: #2b2420; font-size: 12px; margin-right: 5px; font-weight: 700; }
+.po-sub button.on .no { background: #fff; color: #c8551f; }
+.po-geri { background: #fff; border: 1px solid #cdbda8; border-radius: 6px; padding: 6px 10px; font-size: 13px; }
+#poTip { position: fixed; z-index: 99999; max-width: 420px; background: #2b2420; color: #fff; padding: 7px 10px; border-radius: 7px; font-size: 13px; line-height: 1.35; pointer-events: none; box-shadow: 0 3px 10px rgba(0,0,0,.25); white-space: pre-line; }
+#poToast { position: fixed; left: 50%; bottom: 44px; transform: translateX(-50%); z-index: 99998; background: #2b2420; color: #fff; padding: 9px 16px; border-radius: 9px; font-size: 14px; box-shadow: 0 3px 12px rgba(0,0,0,.3); display: flex; gap: 12px; align-items: center; }
+#poToast button { background: #f0b27a; color: #2b2420; border: 0; border-radius: 6px; padding: 4px 10px; font-weight: 700; cursor: pointer; }
+.po-iki { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 14px; }
+@media (max-width: 900px) { .po-iki { grid-template-columns: 1fr; } }
+.po-tbl tr.sec td { background: #fde9dc; }
+.po-tbl tr.po-tik { cursor: pointer; }
+.po-kes { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.po-det dt { font-weight: 700; margin-top: 8px; }
+.po-det dd { margin: 2px 0 0 0; }
+.po-liste { margin: 0; padding-left: 18px; }
+.po-liste li { margin: 2px 0; }
+.po-adim { display: inline-block; background: #f1e7d8; border-radius: 6px; padding: 2px 8px; font-size: 12.5px; font-weight: 700; margin-right: 6px; }
+label.po-file input { display: none; }
+label.po-file { display: inline-block; }
+.po-sec-satir { display: flex; gap: 6px; align-items: center; }
+.po-sec-satir select, .po-sec-satir input { flex: 1; }
+body.po-panel-acik #work { display: none !important; }
+#poPanel .po-geri { color: #2b2420 !important; background: #fff !important; border: 1px solid #cdbda8 !important; }
+#poPanel .po-btn.sec, #poPanel a.po-btn.sec { color: #2b2420 !important; background: #fff !important; }
+#poPanel .po-btn:not(.sec) { color: #fff !important; }
+#poPanel .po-tile { color: #2b2420 !important; background: #fff !important; }
+#poPanel .po-sub button { color: #2b2420 !important; }
+#poPanel .po-sub button.on { color: #fff !important; background: #c8551f !important; }
+#poPanel .po-day { color: #2b2420 !important; background: #fff !important; }
+#poPanel .po-day.kapali { background: #ece7e1 !important; color: #7a6f66 !important; }
+#poPanel .po-tabs button { color: #fff !important; }
+#poPanel .po-tabs button.on { color: #2b2420 !important; background: #fbf6ee !important; }
+body.po-acik { padding-left: 0 !important; }
+body.po-acik header { padding-left: 16px !important; }
+body.po-acik header h1 { white-space: nowrap; }
+#poPanel .po-tbl td input, #poPanel .po-tbl td select { min-width: 60px; }
+#poPanel .po-onzw td { white-space: normal; }
+/* uygulamanın açılır liste arama kutuları panel seçimlerinin üstüne biniyordu */
+#poPanel .ea-dp, #poPanel .ea-dp-in { display: none !important; }
+#poPanel select[data-eaders] { display: block !important; }
+body.po-acik header { position: static !important; }
+#poPanel .po-tbl td { overflow-wrap: anywhere; }
+#poPanel .po-tile span.po-kes { white-space: normal; overflow: visible; max-width: 136px !important; }
+#poPanel .po-tile span.po-kes { white-space: normal; overflow: visible; text-overflow: clip; max-width: 136px !important; line-height: 1.25; overflow-wrap: anywhere; hyphens: manual; }
+.po-altbaslik { margin: 14px 0 6px; font-size: 15px; color: #6b4a32; }
+.po-sub-grup .po-geri-grup { background: #fff7ec !important; border-color: #c8551f !important; font-weight: 700; }
+/* OY: ekran açılınca görünen "← Geri" düğmesi üst çubuğu alt satıra kaydırıyordu */
+@media (min-width: 1000px) { body.po-acik header { flex-wrap: wrap !important; } body.po-acik header #gsWrap { min-width: 160px; } }
+@media (min-width: 1000px) { body.po-acik header h1 { flex-wrap: nowrap !important; flex: 0 0 auto !important; width: auto !important; } body.po-acik header h1 small, body.po-acik header h1 .ek20brand { white-space: nowrap; } }
+@media (min-width: 1000px) {
+  body.po-acik header > button, body.po-acik header > select, body.po-acik header > label { flex: 0 0 auto !important; white-space: nowrap !important; }
+  body.po-acik header #gsWrap { flex: 1 1 200px !important; width: auto !important; min-width: 150px; max-width: 420px; }
+  body.po-acik header #gsQ { width: 100% !important; min-width: 0; }
+}
+body.po-panel-acik header #eaGeri { display: none !important; }
+
+/* Görevler sütunu: rol adları tam okunsun (kelime ortasından bölünmesin) */
+#poOgrTablo td:nth-child(8) { min-width: 190px; }
+#poOgrTablo .po-chip { white-space: nowrap; overflow-wrap: normal; }
+#poOgrTablo select[data-t="rolekle"] { min-width: 64px !important; width: auto !important; }
+/* Toast içerik ve düğmelerin üstünü kapatmasın: panelin üstüne, akış içine yerleşir */
+#poToast.po-toast-durum { position: static; left: auto; bottom: auto; transform: none; order: 9; flex: 0 0 auto; margin-left: auto; background: #fff7ec; color: #2b2420; border: 1px solid #c8551f; padding: 2px 10px; border-radius: 7px; font-size: 13px; box-shadow: none; }
+#poStatus { align-items: center; }
+/* Uygulamanın genel button{min-height:48px} kuralı küçük −/+ düğmelerini uzatıp rol adının üstüne bindiriyordu */
+#poPanel .po-btn.mini { min-height: 0 !important; height: 24px; line-height: 1; padding: 0 8px !important; border-radius: 7px; box-shadow: none; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+#poPanel .po-chip .po-btn.mini { height: 20px; min-width: 20px !important; padding: 0 6px !important; border-radius: 10px; }
+#poPanel .po-chip { flex: 0 0 auto; }
+/* MYP: arama kutusu 1280-1500 px genişlikte üst satıra sığsın; düğme aralıkları ve iç boşlukları biraz daraltılır */
+@media (min-width: 1180px) and (max-width: 1520px) {
+  body.po-acik header { gap: 4px !important; }
+  body.po-acik header > button { padding-left: 8px !important; padding-right: 8px !important; }
+  body.po-acik header #gsWrap { flex: 1 1 200px !important; min-width: 200px; }
+}
+/* MYP: arama kutusu yer tutucu metni okunacak kadar geniş olsun; üst yazı ("Evrak Asistanı · Eyüp ŞEKER") başlığın altına iner */
+@media (min-width: 1180px) and (max-width: 1680px) {
+  body.po-acik header h1 { flex-wrap: wrap !important; max-width: 372px; row-gap: 0 !important; }
+  body.po-acik header h1 .ek20brand { flex: 0 0 100%; font-size: 11px !important; line-height: 1.1; }
+  body.po-acik header #gsQ { font-size: 15px !important; padding-left: 8px !important; padding-right: 6px !important; }
+  body.po-acik header #gsBtn { padding-left: 10px !important; padding-right: 10px !important; }
+}
+/* Öğretmen tablosu: branş ve e-posta tam okunsun; genişlik telefon/dal/sınıf sütunlarından alınır */
+#poOgrTablo { table-layout: fixed; min-width: 1180px; }
+#poOgrTablo th:nth-child(1) { width: 34px; }
+#poOgrTablo th:nth-child(2) { width: 15%; }
+#poOgrTablo th:nth-child(3) { width: 24%; }
+#poOgrTablo th:nth-child(4) { width: 20%; }
+#poOgrTablo th:nth-child(5) { width: 11%; }
+#poOgrTablo th:nth-child(6) { width: 8%; }
+#poOgrTablo th:nth-child(7) { width: 6%; }
+#poOgrTablo th:nth-child(9) { width: 44px; }
+#poOgrTablo td:nth-child(8) { min-width: 150px; }
+#poOgrTablo td select[data-t="brans"] { text-overflow: clip; padding-right: 22px; }
+/* Öğretmen tablosu: Dalı "Yazılım Geliştirme" tam görünsün; yer adı, telefon ve hücre iç boşluklarından alınır */
+#poOgrTablo td { padding-left: 3px; padding-right: 3px; }
+#poOgrTablo td input, #poOgrTablo td select { padding-left: 4px !important; padding-right: 4px !important; }
+#poOgrTablo td select[data-t="brans"] { padding-right: 20px !important; }
+#poOgrTablo th:nth-child(2) { width: 13%; }
+#poOgrTablo th:nth-child(3) { width: 23.5%; }
+#poOgrTablo th:nth-child(4) { width: 19.5%; }
+#poOgrTablo th:nth-child(5) { width: 10%; }
+#poOgrTablo th:nth-child(6) { width: 13.5%; }
+#poOgrTablo th:nth-child(7) { width: 6%; }
+/* Durum çubuğu içeriğin üstüne binmesin: sayfa kendi alanında kayar, çubuk en altta ayrı durur */
+body.po-acik.po-panel-acik { height: 100vh; height: 100dvh; overflow: hidden !important; display: flex !important; flex-direction: column; padding-bottom: 0 !important; }
+body.po-acik.po-panel-acik > #poKaydir { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+body.po-acik #poStatus { position: static !important; flex: 0 0 auto; box-shadow: 0 -2px 8px rgba(0,0,0,.15); }
+/* Panel açıkken uygulamanın boş kalan ana alanı (min-height ~738px) sayfa sonunda boş ekran oluşturuyordu */
+body.po-acik.po-panel-acik main { display: none !important; }

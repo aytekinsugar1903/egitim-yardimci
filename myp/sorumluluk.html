@@ -367,8 +367,9 @@ C.ONAY_WCH=[3.17,4.5,20.67,9.17,25,6.67,10.33,13.67,13.83,24.5,24.5,8.17,12.17];
 // ---- Puan / e-Okul sırası ----
 C.eokulList=function(st){
  var by={};(st.rows||[]).forEach(function(r){by[r.okulNo]=r;});
+ var g=+(st.settings&&st.settings.gecme!=null&&st.settings.gecme!==''?st.settings.gecme:50);if(isNaN(g))g=50;
  var out=[];st.exams.forEach(function(e){e.st.forEach(function(s){var r=by[s]||{};var lv=(st.rows||[]).filter(function(x){return x.okulNo===s&&norm(x.ders)===norm(e.ders)&&e.levels.indexOf(x.dersSinif)>=0;})[0];
-  var p=(st.puan||{})[e.id+'|'+s];out.push({okulNo:s,ad:r.ad||'',sinif:r.sinif||'',ders:e.ders,dersSinif:lv?lv.dersSinif:e.levels[0],puan:p==null?'':p,durum:p==null||p===''?'':(p==='G'?'Girmedi':(+p>=50?'Başarılı':'Başarısız'))});});});
+  var p=(st.puan||{})[e.id+'|'+s];out.push({okulNo:s,ad:r.ad||'',sinif:r.sinif||'',ders:e.ders,dersSinif:lv?lv.dersSinif:e.levels[0],puan:p==null?'':p,durum:p==null||p===''?'':(p==='G'?'Girmedi':(+p>=g?'Başarılı':'Başarısız'))});});});
  out.sort(function(a,b){return a.sinif.localeCompare(b.sinif,'tr',{numeric:true})||(+a.okulNo-+b.okulNo)||a.ders.localeCompare(b.ders,'tr');});
  return out;
 };
@@ -390,12 +391,148 @@ C.rowsFromR012=function(lines){
  });
  return {rows:out,toplam:tot,ogrenci:nb};
 };
+// ---- Tek Excel paketi: Onay + Günlük İmza + Görev yazısı + NOT + SARF + LİSTE (1.12.9) ----
+// SheetJS topluluk sürümü hücre biçimi yazmaz; bu yüzden küçük, bağımsız bir .xlsx yazıcısı kullanılır (yalnızca cihazda, ağ yok).
+function UP(s){return String(s==null?'':s).toLocaleUpperCase('tr');}
+C.donemAd=function(st){var d=String((st.settings||{}).donem||'').trim().replace(/\s*d[öo]nem[iİ]?$/i,'').trim();return d?d+' Dönemi':'';};
+C.trYazi=function(n){n=+n;if(!isFinite(n)||n<0||n>100||Math.floor(n)!==n)return '';var o=['','BİR','İKİ','ÜÇ','DÖRT','BEŞ','ALTI','YEDİ','SEKİZ','DOKUZ'],t=['','ON','YİRMİ','OTUZ','KIRK','ELLİ','ALTMIŞ','YETMİŞ','SEKSEN','DOKSAN'];
+ if(n===0)return 'SIFIR';if(n===100)return 'YÜZ';return (t[Math.floor(n/10)]+' '+o[n%10]).trim();};
+function trTarih(d){function z(x){return (x<10?'0':'')+x;}return z(d.getDate())+'.'+z(d.getMonth()+1)+'.'+d.getFullYear();}
+function nOrS(v){v=String(v==null?'':v).trim();return /^[1-9]\d{0,8}$/.test(v)?+v:v;}
+function saatSerial(s){var p=String(s||'').split(':');return (+p[0]*60+(+p[1]||0))/1440;}
+function uzunSinifC(r){if(r.sinifUzun)return r.sinifUzun;var m=String(r.sinif||'').match(/^(\d+)\D*\/?\s*([A-ZÇĞİÖŞÜ])?/i);return m?m[1]+'. Sınıf'+(m[2]?' / '+m[2].toUpperCase()+' Şubesi':''):(r.sinif||'');}
+// Ders × sınıf düzeyi grupları (ekrandaki not çizelgesi / sarf tutanağı ile aynı mantık)
+C.dersGruplari=function(st){var ses=C.sessionsFrom(st.settings),out=[];
+ st.exams.slice().sort(function(a,b){return a.ders.localeCompare(b.ders,'tr');}).forEach(function(e){var p=st.plan&&st.plan[e.id],s=p?ses[p.ses]:null;
+  e.levels.forEach(function(lv){var L=st.rows.filter(function(r){return UP(r.ders).replace(/\s+/g,' ').trim()===UP(e.ders).replace(/\s+/g,' ').trim()&&String(r.dersSinif)===String(lv);})
+    .sort(function(a,b){return uzunSinifC(a).localeCompare(uzunSinifC(b),'tr',{numeric:true})||(+a.okulNo-+b.okulNo);});
+   if(L.length)out.push({e:e,lv:lv,st:L,p:p,gun:s?s.gun:''});});});
+ return out;};
+C.paketSayfalar=function(st){
+ var s=st.settings||{},okul=UP(s.okul),donem=C.donemAd(st),oy=s.ogretimYili||'',bugun=trTarih(new Date());
+ var TH={b:1,sz:9,bd:1,h:'center',va:'center',wrap:1,fill:'D9D9D9'},TD={sz:9,bd:1,h:'center',va:'center',wrap:1},TL={sz:9,bd:1,h:'left',va:'center',wrap:1};
+ function cl(v,x){return {v:v,s:x};}
+ var TIT={b:1,sz:12,h:'center',va:'center'},TITB={b:1,sz:11,h:'center',va:'center'},LEFT={sz:10,h:'left',va:'center'},LEFTB={b:1,sz:10,h:'left',va:'center'},PAR={sz:10,h:'left',va:'top',wrap:1};
+ var DT={sz:9,bd:1,h:'center',va:'center',wrap:1,fmt:'[$-41F]dd.mm.yyyy dddd'},DT2={sz:9,bd:1,h:'center',va:'center',fmt:'[$-41F]dd.mm.yyyy'},TM={sz:9,bd:1,h:'center',va:'center',fmt:'hh:mm'};
+ var R=C.onayRows(st),T={};var ses0=C.sessionsFrom(st.settings);var XS=st.exams.filter(function(e){return st.plan&&st.plan[e.id];}).map(function(e){return {e:e,p:st.plan[e.id],s:ses0[st.plan[e.id].ses]};}).sort(function(a,b){return a.p.ses-b.p.ses||(+a.e.levels[0])-(+b.e.levels[0])||a.e.ders.localeCompare(b.e.ders,'tr');});R.forEach(function(r,i){r.e=XS[i].e;r.p=XS[i].p;});(st.teachers||[]).forEach(function(t){T[t.ad]=t;});function brans(a){return (T[a]||{}).brans||'';}
+ var out=[],stat={};
+ // 1) Onay
+ var ilce=UP(s.ilce),muhatap=(ilce?ilce+' ':'')+'İLÇE MİLLİ EĞİTİM MÜDÜRLÜĞÜNE';
+ var par='Okulumuzda yapılacak olan '+(donem?donem+' ':'')+'sorumluluk sınavlarının programı ve komisyon üyeleri aşağıya çıkarılmıştır. Sınavlarda görevlendirilen öğretmenlere, Millî Eğitim Bakanlığı Ortaöğretim Kurumları Yönetmeliği’nin 58’inci maddesi ile Ek Ders Kararı’nın 12’nci maddesi uyarınca 5 saat ek ders ücreti ödenmesi hususunda, Gereğini arz ederim.';
+ var ob=[
+  [cl('T.C.',TIT)],[cl(ilce?ilce+' KAYMAKAMLIĞI':'',TIT)],[cl(okul,TIT)],[],
+  [cl('Sayı : '+(s.yaziSayi||'……………………'),LEFT),null,null,null,null,null,null,cl(bugun,{sz:10,h:'right',va:'center'})],
+  [cl('Konu : '+(oy?oy+' Eğitim-Öğretim Yılı ':'')+(donem?donem+' ':'')+'Sorumluluk Sınavı Programı',LEFT)],[],
+  [cl(muhatap,TITB)],[],[cl(par,PAR)],[],
+  [null,null,null,null,null,null,null,cl(s.onaySag||'',{b:1,sz:10,h:'center',va:'center'})],
+  [null,null,null,null,null,null,null,cl(s.onaySagUnvan||'Okul Müdürü',{sz:10,h:'center',va:'center'})],[]];
+ var oh=ob.length+1;
+ ob.push(['SIRA NO','SINAV TARİHİ','SINAV SAATİ','DERSİN ADI','SINIFI','SINAV ŞEKLİ','SINAV TÜRÜ','KOMİSYON ÜYELERİ','BRANŞI / ALANI','AÇIKLAMA'].map(function(x){return cl(x,TH);}));
+ R.forEach(function(r){var k=r.p.komisyon;ob.push([cl(r.sira,TD),cl(xlDate(r.tarih),DT),cl(saatSerial(r.saat),TM),cl(r.ders,TL),cl(r.sinif,TD),cl(r.sekil,TD),cl(r.tur,TD),cl(k.join('\n'),TL),cl(r.brans,TL),cl(r.aciklama,TL)]);});
+ var oend=oh+R.length;
+ if(s.onaySol){ob.push([]);ob.push([null,cl(s.onaySol,{b:1,sz:10,h:'center',va:'center'})]);ob.push([null,cl(s.onaySolUnvan||'',{sz:10,h:'center',va:'center'})]);}
+ out.push({name:'Onay',cols:[6,20,9,30,9,15,14,30,26,18],rows:ob,heights:{10:50},
+  merges:['A1:J1','A2:J2','A3:J3','A5:G5','H5:J5','A6:J6','A8:J8','A10:J10','H12:J12','H13:J13'].concat(s.onaySol?['B'+(oend+2)+':D'+(oend+2),'B'+(oend+3)+':D'+(oend+3)]:[]),
+  filter:'A'+oh+':J'+oend,landscape:true,titleRow:oh});
+ stat.onay=R.length;
+ // 2) Günlük İmza
+ var gi=[[cl(okul,TIT)],[cl(oy?oy+' EĞİTİM-ÖĞRETİM YILI':'EĞİTİM-ÖĞRETİM YILI',TIT)],[cl(UP(donem?donem+' ':'')+'SORUMLULUK SINAVI İMZA SİRKÜSÜ',TIT)],[]];
+ var gh=gi.length+1;gi.push(['SIRA NO','SINAV TARİHİ','SINAV SAATİ','DERSİN ADI','SINIFI','SINAV ŞEKLİ','SINAV TÜRÜ','KOMİSYON ÜYELERİ','BRANŞI','AÇIKLAMA','İMZA'].map(function(x){return cl(x,TH);}));
+ var n=0;R.forEach(function(r){var p=r.p;function row(ad,gv){n++;gi.push([cl(n,TD),cl(xlDate(r.tarih),DT),cl(saatSerial(r.saat),TM),cl(r.ders,TL),cl(r.sinif,TD),cl(r.sekil,TD),cl(r.tur,TD),cl(ad,TL),cl(brans(ad),TL),cl(gv,TD),cl('',TD)]);}
+  p.komisyon.forEach(function(a){row(a,'Komisyon Üyesi');});p.gozcu.forEach(function(a){row(a,'Gözcü');});});
+ out.push({name:'Günlük İmza',cols:[6,19,9,28,8,15,14,28,24,16,22],rows:gi,heights:{},merges:['A1:K1','A2:K2','A3:K3'],filter:'A'+gh+':K'+(gh+n),landscape:true,titleRow:gh,rowH:26});
+ stat.imza=n;
+ // 3) Görev yazısı tümden
+ var gp='Okulumuzda yapılacak olan '+(donem?donem+' ':'')+'Sorumluluk Sınavlarındaki görevleriniz aşağıya çıkarılmıştır. Görevlendirildiğiniz sınavların saatinden 1 saat önce hazır bulunmanız hususunda, Gereğini rica ederim.';
+ var gb=[[cl(okul,TIT)],[],[cl('Sayı : '+(s.yaziSayi||'……………………'),LEFT),null,null,null,null,null,null,cl(bugun,{sz:10,h:'right',va:'center'})],
+  [cl('Konu : '+(donem?donem+' ':'')+'Sorumluluk Sınavı Görevlendirmesi',LEFT)],[],[cl(gp,PAR)],[],
+  [null,null,null,null,null,null,null,cl(s.onaySag||'',{b:1,sz:10,h:'center',va:'center'})],[null,null,null,null,null,null,null,cl(s.onaySagUnvan||'Okul Müdürü',{sz:10,h:'center',va:'center'})],[]];
+ var gvh=gb.length+1;gb.push(['SIRA NO','ÖĞRETMENİN ADI SOYADI','BRANŞI','SINAV TARİHİ','SINAV SAATİ','DERSİN ADI','SINIFI','GÖREVİ','SALON','İMZA'].map(function(x){return cl(x,TH);}));
+ var G=[];R.forEach(function(r){var p=r.p;p.komisyon.forEach(function(a){G.push({a:a,r:r,g:'Komisyon Üyesi',sa:p.salonlar.join(', ')});});p.gozcu.forEach(function(a){G.push({a:a,r:r,g:'Gözcü',sa:p.salonlar.join(', ')});});});
+ G.sort(function(x,y){return x.a.localeCompare(y.a,'tr')||x.r.sira-y.r.sira;});
+ G.forEach(function(x,i){gb.push([cl(i+1,TD),cl(x.a,TL),cl(brans(x.a),TL),cl(xlDate(x.r.tarih),DT),cl(saatSerial(x.r.saat),TM),cl(x.r.ders,TL),cl(x.r.sinif,TD),cl(x.g,TD),cl(x.sa,TL),cl('',TD)]);});
+ out.push({name:'Görev yazısı tümden',cols:[6,28,24,19,9,28,8,16,18,22],rows:gb,heights:{6:48},merges:['A1:J1','A3:G3','H3:J3','A4:J4','A6:J6','H8:J8','H9:J9'],filter:'A'+gvh+':J'+(gvh+G.length),landscape:true,titleRow:gvh,rowH:26});
+ stat.gorev=G.length;
+ // 4) NOT  5) SARF
+ var GR=C.dersGruplari(st),nb=[[cl('SORUMLULUK SINAVI NOT ÇİZELGESİ',TIT)],[cl('OKULU : '+okul,LEFTB)],[cl('ÖĞRETİM YILI : '+oy+(donem?'     DÖNEMİ : '+donem:''),LEFTB)],[]];
+ var nh=nb.length+1;nb.push(['SIRA','SINAV TARİHİ','ÖĞR. NO','ADI SOYADI','DERSİ','SINIFI','NOTU RAKAMLA','YAZIYLA','AÇIKLAMA'].map(function(x){return cl(x,TH);}));
+ var sb=[[cl('SINAV SARF TUTANAĞI',TIT)],[cl('OKULU : '+okul,LEFTB)],[cl('ÖĞRETİM YILI : '+oy+(donem?'     DÖNEMİ : '+donem:''),LEFTB)],[]];
+ var sh=sb.length+1;sb.push(['SIRA','ÖĞR. NO','ADI SOYADI','DERS ADI','SINIFI','KÂĞIT SAYISI RAKAMLA','KÂĞIT SAYISI YAZIYLA','İMZA'].map(function(x){return cl(x,TH);}));
+ var nbrk=[],sbrk=[],nn=0,ns=0,notGir=0;
+ GR.forEach(function(g,gi2){g.st.forEach(function(r,i){var pu=(st.puan||{})[g.e.id+'|'+r.okulNo],isn=pu!=null&&pu!==''&&pu!=='G'&&!isNaN(+pu);if(pu!=null&&pu!=='')notGir++;
+   nb.push([cl(i+1,TD),g.gun?cl(xlDate(g.gun),DT2):cl('',TD),cl(nOrS(r.okulNo),TD),cl(r.ad,TL),cl(g.e.ders+' ('+g.lv+'. sınıf)',TL),cl(uzunSinifC(r),TL),cl(isn?+pu:'',TD),cl(isn?C.trYazi(+pu):'',TD),cl(pu==='G'?'Girmedi':'',TL)]);nn++;
+   sb.push([cl(i+1,TD),cl(nOrS(r.okulNo),TD),cl(r.ad,TL),cl(g.e.ders+' ('+g.lv+'. sınıf)',TL),cl(uzunSinifC(r),TL),cl('',TD),cl('',TD),cl('',TD)]);ns++;});
+  if(gi2<GR.length-1){nbrk.push(nb.length);sbrk.push(sb.length);}});
+ out.push({name:'NOT',cols:[6,15,9,30,34,24,14,22,16],rows:nb,heights:{},merges:['A1:I1','A2:I2','A3:I3'],filter:'A'+nh+':I'+(nh+nn),landscape:true,titleRow:nh,breaks:nbrk,rowH:20});
+ sb.push([]);sb.push([cl('Yapılan sınavlara …(……………………) öğrenci katılmış ve …(……………………) adet kâğıt teslim alınmıştır.',{sz:10,h:'left',va:'center'})]);
+ out.push({name:'SARF',cols:[6,9,30,34,24,16,20,16],rows:sb,heights:{},merges:['A1:H1','A2:H2','A3:H3','A'+(sb.length)+':H'+(sb.length)],filter:'A'+sh+':H'+(sh+ns),landscape:true,titleRow:sh,breaks:sbrk,rowH:24});
+ stat.not=nn;stat.sarf=ns;stat.puanGirilen=notGir;
+ // 6) LİSTE
+ var lb=[[cl(okul,TIT)],[cl('SORUMLU ÖĞRENCİ LİSTESİ',TIT)],[cl('ÖĞRETİM YILI : '+oy+(donem?'     DÖNEMİ : '+donem:''),LEFTB)],[]];
+ var lh=lb.length+1;lb.push(['SIRA','ÖĞR. NO','ADI SOYADI','DERSİ','SINIFI','DERSİN SINIF DÜZEYİ'].map(function(x){return cl(x,TH);}));
+ st.rows.forEach(function(r,i){lb.push([cl(i+1,TD),cl(nOrS(r.okulNo),TD),cl(r.ad,TL),cl(r.ders,TL),cl(r.sinif,TD),cl(nOrS(r.dersSinif),TD)]);});
+ out.push({name:'LİSTE',cols:[6,10,32,38,12,16],rows:lb,heights:{},merges:['A1:F1','A2:F2','A3:F3'],filter:'A'+lh+':F'+(lh+st.rows.length),landscape:false,titleRow:lh});
+ stat.liste=st.rows.length;
+ return {sheets:out,stat:stat};
+};
+// ---- Minimal .xlsx yazıcı (stil + ZIP "store"); ağ yok ----
+C.xlsxYaz=function(sheets){
+ function ex(x){return String(x==null?'':x).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+ function colL(i){var s='';i++;while(i>0){var m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26);}return s;}
+ var fonts=[],fontK={},fills=['<fill><patternFill patternType="none"/></fill>','<fill><patternFill patternType="gray125"/></fill>'],fillK={},nfs=[],nfK={},xfs=[],xfK={};
+ function fid(x){var k=[x.b?1:0,x.i?1:0,x.sz||10].join('|');if(fontK[k]==null){fontK[k]=fonts.length;fonts.push('<font>'+(x.b?'<b/>':'')+(x.i?'<i/>':'')+'<sz val="'+(x.sz||10)+'"/><name val="Calibri"/><family val="2"/></font>');}return fontK[k];}
+ function flid(c){if(!c)return 0;if(fillK[c]==null){fillK[c]=fills.length;fills.push('<fill><patternFill patternType="solid"><fgColor rgb="FF'+c+'"/><bgColor indexed="64"/></patternFill></fill>');}return fillK[c];}
+ function nid(f){if(!f)return 0;if(nfK[f]==null){nfK[f]=164+nfs.length;nfs.push('<numFmt numFmtId="'+nfK[f]+'" formatCode="'+ex(f)+'"/>');}return nfK[f];}
+ function xid(x){x=x||{};var k=JSON.stringify([x.b,x.i,x.sz,x.bd,x.h,x.va,x.wrap,x.fill,x.fmt]);if(xfK[k]==null){xfK[k]=xfs.length+1;
+   xfs.push('<xf numFmtId="'+nid(x.fmt)+'" fontId="'+fid(x)+'" fillId="'+flid(x.fill)+'" borderId="'+(x.bd?1:0)+'" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="'+(x.h||'general')+'" vertical="'+(x.va||'bottom')+'"'+(x.wrap?' wrapText="1"':'')+'/></xf>');}return xfK[k];}
+ fid({sz:10});
+ var files=[],wsx=[];
+ sheets.forEach(function(sh,si){var maxC=sh.cols.length,rowsX='',rowN=sh.rows.length;
+  sh.rows.forEach(function(row,ri){var r=ri+1,cx='';for(var c=0;c<maxC;c++){var cell=row[c];if(cell==null)continue;var v=cell,sty=null;if(typeof cell==='object'&&!(cell instanceof Date)&&('v' in cell)){v=cell.v;sty=cell.s;}
+    var ref=colL(c)+r,xi=sty?xid(sty):0;
+    if(v===''||v==null){if(sty)cx+='<c r="'+ref+'" s="'+xi+'"/>';}
+    else if(typeof v==='number'&&isFinite(v))cx+='<c r="'+ref+'" s="'+xi+'"><v>'+v+'</v></c>';
+    else cx+='<c r="'+ref+'" s="'+xi+'" t="inlineStr"><is><t xml:space="preserve">'+ex(v)+'</t></is></c>';}
+   var h=(sh.heights||{})[r]||(sh.rowH&&r>=sh.titleRow?sh.rowH:(r===sh.titleRow?30:0));
+   rowsX+='<row r="'+r+'"'+(h?' ht="'+h+'" customHeight="1"':'')+'>'+cx+'</row>';});
+  var xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:'+colL(maxC-1)+rowN+'"/><sheetViews><sheetView workbookViewId="0"'+(si===0?' tabSelected="1"':'')+'/></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>'+
+   sh.cols.map(function(w,i){return '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>';}).join('')+'</cols><sheetData>'+rowsX+'</sheetData>'+
+   (sh.filter?'<autoFilter ref="'+sh.filter+'"/>':'')+(sh.merges&&sh.merges.length?'<mergeCells count="'+sh.merges.length+'">'+sh.merges.map(function(m){return '<mergeCell ref="'+m+'"/>';}).join('')+'</mergeCells>':'')+
+   '<printOptions horizontalCentered="1"/><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="'+(sh.landscape?'landscape':'portrait')+'" fitToWidth="1" fitToHeight="0"/>'+
+   '<headerFooter><oddFooter>&amp;C&amp;P / &amp;N</oddFooter></headerFooter>'+
+   (sh.breaks&&sh.breaks.length?'<rowBreaks count="'+sh.breaks.length+'" manualBreakCount="'+sh.breaks.length+'">'+sh.breaks.map(function(b){return '<brk id="'+b+'" max="16383" man="1"/>';}).join('')+'</rowBreaks>':'')+'</worksheet>';
+  wsx.push(xml);});
+ var dn='';sheets.forEach(function(sh,si){var q="'"+sh.name.replace(/'/g,"''")+"'";if(sh.filter){var p=sh.filter.split(':').map(function(a){var m=a.match(/([A-Z]+)(\d+)/);return '$'+m[1]+'$'+m[2];});dn+='<definedName name="_xlnm._FilterDatabase" localSheetId="'+si+'" hidden="1">'+q+'!'+p.join(':')+'</definedName>';}
+  if(sh.titleRow)dn+='<definedName name="_xlnm.Print_Titles" localSheetId="'+si+'">'+q+'!$'+sh.titleRow+':$'+sh.titleRow+'</definedName>';});
+ var styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+(nfs.length?'<numFmts count="'+nfs.length+'">'+nfs.join('')+'</numFmts>':'')+'<fonts count="'+fonts.length+'">'+fonts.join('')+'</fonts><fills count="'+fills.length+'">'+fills.join('')+'</fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color auto="1"/></left><right style="thin"><color auto="1"/></right><top style="thin"><color auto="1"/></top><bottom style="thin"><color auto="1"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="'+(xfs.length+1)+'"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'+xfs.join('')+'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+ var H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+ files.push(['[Content_Types].xml',H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+sheets.map(function(_,i){return '<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>';}).join('')+'<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>']);
+ files.push(['_rels/.rels',H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>']);
+ files.push(['xl/workbook.xml',H+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView activeTab="0"/></bookViews><sheets>'+sheets.map(function(sh,i){return '<sheet name="'+ex(sh.name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>';}).join('')+'</sheets><definedNames>'+dn+'</definedNames></workbook>']);
+ files.push(['xl/_rels/workbook.xml.rels',H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheets.map(function(_,i){return '<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>';}).join('')+'<Relationship Id="rId'+(sheets.length+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>']);
+ files.push(['xl/styles.xml',styles]);
+ wsx.forEach(function(x,i){files.push(['xl/worksheets/sheet'+(i+1)+'.xml',x]);});
+ // ZIP (store)
+ var enc=new TextEncoder(),tab=C._crcT;if(!tab){tab=C._crcT=new Uint32Array(256);for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;tab[n]=c>>>0;}}
+ function crc(b){var c=0xFFFFFFFF;for(var i=0;i<b.length;i++)c=tab[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+ var d=new Date(),dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate(),tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1);
+ var parts=[],cen=[],off=0;
+ function u16(v){return [v&255,(v>>>8)&255];}function u32(v){return [v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255];}
+ files.forEach(function(f){var nm=enc.encode(f[0]),bd=enc.encode(f[1]),cr=crc(bd);
+  var lh2=[].concat(u32(0x04034b50),u16(20),u16(0x0800),u16(0),u16(tm),u16(dt),u32(cr),u32(bd.length),u32(bd.length),u16(nm.length),u16(0));
+  parts.push(new Uint8Array(lh2),nm,bd);
+  cen.push([].concat(u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(0),u16(tm),u16(dt),u32(cr),u32(bd.length),u32(bd.length),u16(nm.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(off)),nm);
+  off+=lh2.length+nm.length+bd.length;});
+ var cs=0,cparts=[];cen.forEach(function(x){var u=x instanceof Uint8Array?x:new Uint8Array(x);cparts.push(u);cs+=u.length;});
+ var eo=new Uint8Array([].concat(u32(0x06054b50),u16(0),u16(0),u16(files.length),u16(files.length),u32(cs),u32(off),u16(0)));
+ var all=parts.concat(cparts,[eo]),tot=0;all.forEach(function(p){tot+=p.length;});var res=new Uint8Array(tot),o=0;all.forEach(function(p){res.set(p,o);o+=p.length;});return res;
+};
 if(typeof module!=='undefined')module.exports=C; else root.SSC=C;
 })(this);
 </script><script>(function(){'use strict';
 var C=window.SSC,KEY='sorumluluk_v1',$=function(s){return document.querySelector(s);};
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-var DEF={days:[],times:['08:00','09:00','10:00','11:00','12:00'],maxGunluk:3,maxGorev:4,birlesme:30,birlestir:false,gozcuMod:'okul',gozetmenKisi:35,gozetmenMin:1,sinavSure:40,dersDk:40,zil:['08:00','08:50','09:40','10:30','11:20','12:10','13:30','14:20'],ogretimYili:'',onaySol:'',onaySolUnvan:'Müdür Yardımcısı',onaySag:'',onaySagUnvan:'Okul Müdürü',gozcuEsik:30,komisyon:2,minAlan:1,gecme:50,haftaSonu:false,ilanGun:7,ekSinav:true,okul:'',donem:'',tries:60};
+var DEF={days:[],times:['08:00','09:00','10:00','11:00','12:00'],maxGunluk:3,maxGorev:4,birlesme:30,birlestir:false,gozcuMod:'okul',gozetmenKisi:35,gozetmenMin:1,sinavSure:40,dersDk:40,zil:['08:00','08:50','09:40','10:30','11:20','12:10','13:30','14:20'],ogretimYili:'',onaySol:'',onaySolUnvan:'Müdür Yardımcısı',onaySag:'',onaySagUnvan:'Okul Müdürü',gozcuEsik:30,komisyon:2,minAlan:1,gecme:50,haftaSonu:false,ilanGun:7,ekSinav:true,okul:'',donem:'',tries:60,ilce:'',yaziSayi:''};
 var S=load();
 function load(){try{var s=JSON.parse(localStorage.getItem(KEY));if(s)return fix(s);}catch(e){}return fix({});}
 function fix(s){s.rows=s.rows||[];s.exams=s.exams||[];s.teachers=s.teachers||[];s.rooms=s.rooms||[];s.settings=Object.assign({},DEF,s.settings||{});s.plan=s.plan||null;s.puan=s.puan||{};s.pairs=s.pairs||{};s.oncekiTur=s.oncekiTur||{};s.mesaj=s.mesaj||{};return s;}
@@ -468,14 +605,14 @@ var RULES=[['birlestir','Aynı dersi farklı sınıf düzeylerinde birleştir','
  ['maxGorev','Öğretmen başına en çok görev','number','Okul kararı: yük dengeleme.'],
  ['ilanGun','İlan için en az kaç gün önce','number','Okul uygulaması (genelde 1 hafta).'],
  ['tries','Çözüm denemesi sayısı','number','Fazlası daha kısa program bulabilir, biraz yavaşlar.']];
-R.ayar=function(){var st=S.settings;var h='<h2>Ayarlar ve kurallar</h2><div class="row"><label>Okul adı <input id="okul" value="'+esc(st.okul)+'"></label><label>Öğretim yılı <input id="ogretimYili" value="'+esc(st.ogretimYili)+'" placeholder="2026/2027"></label><label>Dönem <input id="donem" value="'+esc(st.donem)+'" placeholder="Haziran"></label></div>'+'<h3>Onay bölümü</h3><div class="row"><label>Sol ad <input id="onaySol" value="'+esc(st.onaySol)+'"></label><label>Sol unvan <input id="onaySolUnvan" value="'+esc(st.onaySolUnvan)+'"></label><label>Sağ ad <input id="onaySag" value="'+esc(st.onaySag)+'"></label><label>Sağ unvan <input id="onaySagUnvan" value="'+esc(st.onaySagUnvan)+'"></label></div>'+'<h3>Gözetmen hesabı</h3><div class="row"><select id="gozcuMod"><option value="okul"'+(st.gozcuMod==='okul'?' selected':'')+'>Okul uygulaması: her N öğrenciye 1 (en az M)</option><option value="yonetmelik"'+(st.gozcuMod==='yonetmelik'?' selected':'')+'>Yalnız Md. 58/2-b: 30+ ya da çok salonda salon başına 1</option></select></div><h3>Zil saatleri (ders başlangıçları)</h3><div class="row"><input id="zil" style="min-width:60%" value="'+esc((st.zil||[]).join(', '))+'"></div>'+
+R.ayar=function(){var st=S.settings;var h='<h2>Ayarlar ve kurallar</h2><div class="row"><label>Okul adı <input id="okul" value="'+esc(st.okul)+'"></label><label>Öğretim yılı <input id="ogretimYili" value="'+esc(st.ogretimYili)+'" placeholder="2026/2027"></label><label>Dönem <input id="donem" value="'+esc(st.donem)+'" placeholder="Haziran"></label></div>'+'<h3>Onay bölümü</h3><div class="row"><label>Sol ad <input id="onaySol" value="'+esc(st.onaySol)+'"></label><label>Sol unvan <input id="onaySolUnvan" value="'+esc(st.onaySolUnvan)+'"></label><label>Sağ ad <input id="onaySag" value="'+esc(st.onaySag)+'"></label><label>Sağ unvan <input id="onaySagUnvan" value="'+esc(st.onaySagUnvan)+'"></label></div><div class="row"><label>İlçe (Excel yazısında “… İLÇE MİLLİ EĞİTİM MÜDÜRLÜĞÜNE”) <input id="ilce" value="'+esc(st.ilce)+'"></label><label>Yazı sayısı (isteğe bağlı) <input id="yaziSayi" value="'+esc(st.yaziSayi)+'"></label></div>'+'<h3>Gözetmen hesabı</h3><div class="row"><select id="gozcuMod"><option value="okul"'+(st.gozcuMod==='okul'?' selected':'')+'>Okul uygulaması: her N öğrenciye 1 (en az M)</option><option value="yonetmelik"'+(st.gozcuMod==='yonetmelik'?' selected':'')+'>Yalnız Md. 58/2-b: 30+ ya da çok salonda salon başına 1</option></select></div><h3>Zil saatleri (ders başlangıçları)</h3><div class="row"><input id="zil" style="min-width:60%" value="'+esc((st.zil||[]).join(', '))+'"></div>'+
  '<h3>Sınav günleri</h3><div class="row"><input type="date" id="gnew"><button class="pm" id="gadd">+</button></div><div class="row">'+st.days.map(function(d,i){return '<span class="kpi">'+d+' <button class="pm del" data-gd="'+i+'">−</button></span>';}).join('')+'</div>'+
  '<h3>Oturum saatleri (her gün)</h3><div class="row"><label>Saatlik şablon: <input type="time" id="sb" value="08:00"> – <input type="time" id="se" value="12:00"> her <input type="number" id="sd" value="60" style="width:70px"> dk</label><button class="sec" id="saatlik">Uygula</button></div><div class="row"><input type="time" id="tnew"><button class="pm" id="tadd">+</button></div><div class="row">'+st.times.map(function(d,i){return '<span class="kpi">'+d+' <button class="pm del" data-td="'+i+'">−</button></span>';}).join('')+'</div>'+
  '<p>Toplam oturum: <b>'+st.days.length*st.times.length+'</b></p><div id="mg"></div><h3>Kurallar</h3><div class="tw"><table><tr><th>Kural</th><th>Değer</th><th>Dayanak</th></tr>'+
  RULES.map(function(r){return '<tr><td>'+r[1]+'</td><td>'+(r[2]==='cb'?'<input type="checkbox" data-r="'+r[0]+'"'+(st[r[0]]?' checked':'')+'>':'<input type="number" min="0" data-r="'+r[0]+'" value="'+st[r[0]]+'">')+'</td><td><span class="ref">'+r[3].split(':')[0]+'</span> '+esc(r[3].split(':').slice(1).join(':'))+'</td></tr>';}).join('')+
  '<tr><td>Komisyon üye sayısı</td><td>2</td><td><span class="ref">Md. 58/2-a</span> sabit</td></tr><tr><td>Puan itirazı</td><td>—</td><td><span class="ref">Md. 58/5 → Md. 49</span> itirazda yazılı sınav esasları uygulanır</td></tr><tr><td>Beceri/kalfalık</td><td>Ders türü: Uygulamalı</td><td><span class="ref">Md. 58/3</span> iş dosyası aranmaz; kalfalıkta beceri sınavı esasları</td></tr></table></div><p class="wa">Not: kural metinleri resmî mevzuat metniyle karşılaştırılarak güncel tutulmalıdır.</p>';
  $('#ayar').innerHTML=h;
- ['okul','ogretimYili','onaySol','onaySolUnvan','onaySag','onaySagUnvan'].forEach(function(k){$('#'+k).oninput=function(e){st[k]=e.target.value;save();};});$('#gozcuMod').onchange=function(e){st.gozcuMod=e.target.value;S.plan=null;save();};$('#zil').onchange=function(e){st.zil=e.target.value.split(',').map(function(x){return x.trim();}).filter(Boolean);S.plan=null;save();};$('#saatlik').onclick=function(){var a=$('#sb').value,b=$('#se').value,d=+$('#sd').value||60;function m(t){var p=t.split(':');return +p[0]*60+ +p[1];}var o=[];for(var x=m(a);x<=m(b);x+=d)o.push(String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0'));st.times=o;S.plan=null;save();R.ayar();};$('#donem').oninput=function(e){st.donem=e.target.value;save();};
+ ['okul','ogretimYili','onaySol','onaySolUnvan','onaySag','onaySagUnvan','ilce','yaziSayi'].forEach(function(k){$('#'+k).oninput=function(e){st[k]=e.target.value;save();};});$('#gozcuMod').onchange=function(e){st.gozcuMod=e.target.value;S.plan=null;save();};$('#zil').onchange=function(e){st.zil=e.target.value.split(',').map(function(x){return x.trim();}).filter(Boolean);S.plan=null;save();};$('#saatlik').onclick=function(){var a=$('#sb').value,b=$('#se').value,d=+$('#sd').value||60;function m(t){var p=t.split(':');return +p[0]*60+ +p[1];}var o=[];for(var x=m(a);x<=m(b);x+=d)o.push(String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0'));st.times=o;S.plan=null;save();R.ayar();};$('#donem').oninput=function(e){st.donem=e.target.value;save();};
  $('#gadd').onclick=function(){var v=$('#gnew').value;if(!v)return;var w=new Date(v+'T12:00').getDay();if((w===0||w===6)&&!st.haftaSonu){msg('#mg','Hafta sonu kapalı (Md. 58/2-ç). Kurallardan açabilirsiniz.','er');return;}if(st.days.indexOf(v)<0)st.days.push(v);st.days.sort();S.plan=null;save();R.ayar();};
  $('#tadd').onclick=function(){var v=$('#tnew').value;if(v&&st.times.indexOf(v)<0){st.times.push(v);st.times.sort();S.plan=null;save();R.ayar();}};
  $('#ayar').onclick=function(e){var g=e.target.dataset.gd,t=e.target.dataset.td;if(g!=null){st.days.splice(+g,1);S.plan=null;save();R.ayar();}if(t!=null){st.times.splice(+t,1);S.plan=null;save();R.ayar();}};
@@ -507,10 +644,12 @@ var DOCS=[['onay','Genel program / Onay (okul düzeni)'],['genel','Genel sınav 
 R.evrak=function(){var h='<h2>Evrak</h2>';if(!S.plan){$('#evrak').innerHTML=h+'<div class="msg er">Önce programı oluşturun.</div>';return;}
  var ilk=sesList()[Math.min.apply(null,Object.values(S.plan).map(function(p){return p.ses;}))];var kalan=ilk?Math.round((new Date(ilk.gun)-new Date())/864e5):0;
  if(ilk&&kalan<S.settings.ilanGun)h+='<div class="msg er">İlk sınava '+kalan+' gün var; ilan için en az '+S.settings.ilanGun+' gün öngörülüyor.</div>';
- h+='<div class="row"><button class="sec" id="onayx">Onay çizelgesini Excel’e aktar (okul düzeni)</button></div>';h+='<p>Belgeyi seçin; yazdırma ekranı açılır (A4). Öğrenci listelerinde TC kimlik numarası yer almaz.</p><div class="row">'+DOCS.map(function(d){return '<button data-doc="'+d[0]+'">'+d[1]+'</button>';}).join('')+'</div><div id="onizle"></div>';
- $('#evrak').innerHTML=h;$('#onayx').onclick=onayExcel;$('#evrak').onclick=function(e){var d=e.target.dataset.doc;if(!d)return;var html=DOC[d]();$('#yazdir').innerHTML=html;$('#onizle').innerHTML='<h3>Önizleme</h3>'+html;if(window.print&&!window.__test)window.print();};};
+ h+='<div class="row"><button class="sec" id="onayx">Onay çizelgesini Excel’e aktar (okul düzeni)</button></div>';h+='<div class="row"><button id="tekxl" style="cursor:pointer" title="Onay, Günlük İmza, Görev yazısı, NOT, SARF ve LİSTE sayfalarını tek .xlsx dosyasında indirir">Hepsini tek Excel’e aktar</button><span>Onay · Günlük İmza · Görev yazısı · NOT · SARF · LİSTE (tek dosya, bu cihazda hazırlanır)</span></div><div id="mx"></div>';h+='<p>Belgeyi seçin; yazdırma ekranı açılır (A4). Öğrenci listelerinde TC kimlik numarası yer almaz.</p><div class="row">'+DOCS.map(function(d){return '<button data-doc="'+d[0]+'">'+d[1]+'</button>';}).join('')+'</div><div id="onizle"></div>';
+ $('#evrak').innerHTML=h;$('#onayx').onclick=onayExcel;$('#tekxl').onclick=tekExcel;$('#evrak').onclick=function(e){var d=e.target.dataset.doc;if(!d)return;var html=DOC[d]();$('#yazdir').innerHTML=html;$('#onizle').innerHTML='<h3>Önizleme</h3>'+html;if(window.print&&!window.__test)window.print();};};
 function onayExcel(){var a=C.onayAoa(S),ws=XLSX.utils.aoa_to_sheet(a);ws['!merges']=[{s:{r:0,c:1},e:{r:0,c:12}}];ws['!cols']=C.ONAY_WCH.map(function(w){return {wch:w};});ws['!rows']=[{hpt:15.75},{hpt:24}];var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Onay');XLSX.writeFile(wb,'sorumluluk-sinav-programi-onay.xlsx');}
 window.__onayAoa=function(){return C.onayAoa(S);};
+function tekExcel(){try{var r=C.paketSayfalar(S),by=C.xlsxYaz(r.sheets),b=new Blob([by],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sorumluluk-tum-evrak.xlsx';document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},3000);var t=r.stat;msg('#mx','Tek Excel indirildi (sorumluluk-tum-evrak.xlsx): Onay '+t.onay+' sınav, Günlük İmza '+t.imza+' satır, Görev yazısı '+t.gorev+' satır, NOT '+t.not+', SARF '+t.sarf+', LİSTE '+t.liste+' kayıt.','ok');}catch(x){msg('#mx','Excel oluşturulamadı: '+esc(x.message),'er');}}
 function baslik(t){return '<h3>'+esc(S.settings.okul||'')+'</h3><h3>'+esc(S.settings.donem||'')+' Sorumluluk Sınavları – '+t+'</h3>';}
 function sorted(){var ses=sesList();return S.exams.filter(function(e){return S.plan[e.id];}).sort(function(a,b){return S.plan[a.id].ses-S.plan[b.id].ses||a.ders.localeCompare(b.ders,'tr');}).map(function(e){return {e:e,p:S.plan[e.id],s:ses[S.plan[e.id].ses]};});}
 function stu(){var m={};S.rows.forEach(function(r){m[r.okulNo]=r;});return m;}
