@@ -1,6 +1,6 @@
 {
-  "surum": "1.0.36",
-  "paket": "okul-paketi-guncelleme-1.0.36.zip",
-  "sha256": "ed0d87741fc3cd7c47c8d391d29eb0f0de9e8244a7b6501f196ea391bc319aef",
-  "not": "Öğretmen Yardımcısı 1.12.11: Hazır Yazılı Örnekleri — 5, 6, 7 ve 9, 10, 11. sınıflar için 188 yazılı (1.482 açık uçlu soru), her biri 100 puan, cevap anahtarı ve konu-soru dağılım tablosuyla; hazır soru havuzu 4.609 soru. \"Okul Bilgileri\" paneli geç yüklendiğinde açık olan sınav ekranını kapatmaz. Müdür Yardımcısı 1.12.11, Nöbet Programı 0.4.2, Ders Programı 0.2.2 ve Not Girişi Asistanı 1.9.22 önceki sürümle aynıdır. Rehberlik Yardımcısı bu pakete dahil değildir."
+  "surum": "1.0.37",
+  "paket": "okul-paketi-guncelleme-1.0.37.zip",
+  "sha256": "1a367828b39ab7937171b889542009733b0f8ca93947013bf55ced6ddbf7d2dc",
+  "not": "Müdür Yardımcısı 1.12.12: ücretsiz kullanımda bütün modüllerde ortak, eğitim yılında toplam 3 çıktı hakkı (Word, Excel, PDF, yazdırma). Lisansı etkin olanlarda sınır yoktur; girilen bilgiler silinmez. Öğretmen Yardımcısı 1.12.11, Nöbet Programı 0.4.2, Ders Programı 0.2.2 ve Not Girişi Asistanı 1.9.22 önceki sürümle aynıdır. Rehberlik Yardımcısı bu pakete dahil değildir."
 }
