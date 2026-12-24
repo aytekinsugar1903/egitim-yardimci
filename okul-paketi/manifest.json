@@ -1,6 +1,6 @@
 {
-  "surum": "1.0.37",
-  "paket": "okul-paketi-guncelleme-1.0.37.zip",
-  "sha256": "1a367828b39ab7937171b889542009733b0f8ca93947013bf55ced6ddbf7d2dc",
-  "not": "Müdür Yardımcısı 1.12.12: ücretsiz kullanımda bütün modüllerde ortak, eğitim yılında toplam 3 çıktı hakkı (Word, Excel, PDF, yazdırma). Lisansı etkin olanlarda sınır yoktur; girilen bilgiler silinmez. Öğretmen Yardımcısı 1.12.11, Nöbet Programı 0.4.2, Ders Programı 0.2.2 ve Not Girişi Asistanı 1.9.22 önceki sürümle aynıdır. Rehberlik Yardımcısı bu pakete dahil değildir."
+  "surum": "1.0.38",
+  "paket": "okul-paketi-guncelleme-1.0.38.zip",
+  "sha256": "b8054e27badccfb70c57b46d2720633deb2aaa4e9a1738ca551837ddee3c7072",
+  "not": "Öğretmen Yardımcısı 1.12.12: Okul Paketi lisansı etkin olan kullanıcı artık evrak türü başına 2 çıktı sınırına takılmaz; lisanslı kullanım sınırsızdır. Lisanssız ve deneme kullanımında kurallar aynıdır (Öğretmen Yardımcısı: her evrak türünden 2, Müdür Yardımcısı: toplam 3 çıktı). Müdür Yardımcısı 1.12.12, Nöbet Programı 0.4.2, Ders Programı 0.2.2 ve Not Girişi Asistanı 1.9.22 önceki sürümle aynıdır. Rehberlik Yardımcısı bu pakete dahil değildir."
 }
